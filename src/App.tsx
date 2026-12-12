@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { SearchBar } from './components/search-bar/SearchBar';
 import type { Query } from './interfaces/query';
 import { SearchResult } from './components/search-result/SearchResult';
+import styles from './App.module.css';
 
 /**
  * Placeholder starting point.
@@ -11,8 +12,8 @@ import { SearchResult } from './components/search-result/SearchResult';
 export function App() {
   const [, setQuery] = useState<Query | null>(null);
   return (
-    <main>
-      <h1>Weather Dashboard</h1>
+    <main className={styles.main}>
+      <h1 className={styles.title}>Weather Dashboard</h1>
       <SearchBar onSearch={setQuery} />
       <SearchResult />
     </main>
