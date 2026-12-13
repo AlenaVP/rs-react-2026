@@ -1,4 +1,4 @@
-import type { Query } from '../../interfaces/query';
+import type { Query } from '../../types/query';
 
 export interface SearchBarProps {
   onSearch: (query: Query) => void;
