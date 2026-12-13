@@ -4,6 +4,7 @@ import type { Unit } from '../types/unit';
 import type { Weather } from '../types/weather';
 import { getJson } from './get-json';
 import type { ForecastResponse, GeocodingResponse, GeoResult } from './open-meteo-contract';
+import { WeatherApiError } from './weather-api-error';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -35,7 +36,7 @@ async function geocodeCity(name: string, signal: AbortSignal): Promise<GeoResult
   const result = data.results?.[0];
 
   if (!result) {
-    throw new Error('City not found');
+    throw new WeatherApiError('City not found');
   }
 
   return result;
