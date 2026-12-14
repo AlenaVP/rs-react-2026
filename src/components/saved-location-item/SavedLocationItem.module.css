@@ -1,0 +1,100 @@
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-16);
+  padding: 14px var(--space-16);
+}
+
+.item + .item {
+  border-top: 1px solid var(--color-divider);
+}
+
+.info {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-weight: 600;
+}
+
+.country {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.badge {
+  padding: 0 var(--space-8);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-label);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.meta,
+.error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.meta {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.loading {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-accent);
+}
+
+.temp {
+  min-width: 64px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.iconButton {
+  width: var(--control-height);
+  height: var(--control-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-label);
+  cursor: pointer;
+}
+
+.iconButton:hover:enabled {
+  background: var(--color-bg);
+}
+
+.iconButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.iconButton:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}

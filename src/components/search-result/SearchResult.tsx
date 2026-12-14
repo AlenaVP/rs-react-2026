@@ -1,18 +1,17 @@
 import type { ReactElement } from 'react';
-import type { SearchState } from '../../types/search-state';
 import { WeatherCard } from '../weather-card/WeatherCard';
 import type { SearchResultProps } from './search-result-props';
 import styles from './SearchResult.module.css';
 
-export function SearchResult({ state }: SearchResultProps) {
+export function SearchResult(props: SearchResultProps) {
   return (
     <section aria-label="Search result" className={styles.panel}>
-      {renderContent(state)}
+      {renderContent(props)}
     </section>
   );
 }
 
-function renderContent(state: SearchState): ReactElement {
+function renderContent({ state, savedUnit, onSave }: SearchResultProps): ReactElement {
   switch (state.status) {
     case 'idle':
       return <p className={styles.hint}>Search for a city to see the current weather.</p>;
@@ -25,6 +24,12 @@ function renderContent(state: SearchState): ReactElement {
         </p>
       );
     case 'success':
-      return <WeatherCard result={state.result} />;
+      return (
+        <WeatherCard
+          result={state.result}
+          savedUnit={savedUnit}
+          onSave={() => onSave(state.result)}
+        />
+      );
   }
 }

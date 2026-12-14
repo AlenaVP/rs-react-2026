@@ -1,9 +1,20 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 
 function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body));
+}
+
+function mockMinskWeather() {
+  return vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(
+      jsonResponse({
+        results: [{ id: 625144, name: 'Minsk', latitude: 53.9, longitude: 27.57 }],
+      }),
+    )
+    .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: -1.6, weather_code: 0 } }));
 }
 
 async function searchFor(city: string): Promise<void> {
@@ -12,25 +23,19 @@ async function searchFor(city: string): Promise<void> {
   await user.click(screen.getByRole('button', { name: /search/iu }));
 }
 
-describe('App', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
+describe('App: search', () => {
   it('renders the heading and the search hint', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: /weather dashboard/iu })).toBeInTheDocument();
-    expect(screen.getByText(/search for a city/iu)).toBeInTheDocument();
+    expect(screen.getByText(/see the current weather/iu)).toBeInTheDocument();
   });
 
   it('shows the weather for the searched city', async () => {
-    vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
-        jsonResponse({
-          results: [{ id: 625144, name: 'Minsk', latitude: 53.9, longitude: 27.57 }],
-        }),
-      )
-      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: -1.6, weather_code: 0 } }));
+    mockMinskWeather();
     render(<App />);
 
     await searchFor('Minsk');
@@ -46,5 +51,25 @@ describe('App', () => {
     await searchFor('Krakw');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('City not found');
+  });
+});
+
+describe('App: saved locations', () => {
+  it('saves the found city to the list and removes it again', async () => {
+    mockMinskWeather();
+    const user = userEvent.setup();
+    render(<App />);
+    await searchFor('Minsk');
+
+    await user.click(await screen.findByRole('button', { name: 'Save location' }));
+
+    const savedList = screen.getByRole('region', { name: 'Saved locations' });
+    expect(within(savedList).getByText('Minsk')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Saved' })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Minsk' }));
+
+    expect(within(savedList).getByText('No saved locations yet')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save location' })).toBeEnabled();
   });
 });
