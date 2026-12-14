@@ -1,4 +1,4 @@
-import type { Unit } from '../types/unit';
+import type { Unit } from './unit';
 
 export interface Query {
   searchTerm: string;

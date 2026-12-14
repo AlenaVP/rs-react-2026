@@ -1,5 +1,5 @@
-import type { Status } from '../types/status';
-import type { Unit } from '../types/unit';
+import type { Status } from './status';
+import type { Unit } from './unit';
 import type { Weather } from './weather';
 
 export interface CityData {
