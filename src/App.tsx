@@ -1,20 +1,42 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+import { ErrorBoundary } from './components/error-boundary/ErrorBoundary';
+import { ErrorTrigger } from './components/error-trigger/ErrorTrigger';
+import { SavedLocations } from './components/saved-locations/SavedLocations';
+import { SearchBar } from './components/search-bar/SearchBar';
+import { SearchResult } from './components/search-result/SearchResult';
+import { useSavedLocations } from './hooks/use-saved-locations';
+import { useWeatherSearch } from './hooks/use-weather-search';
+import type { SavedLocation } from './types/location';
+import type { SearchState } from './types/search-state';
+import type { Unit } from './types/unit';
+import styles from './App.module.css';
+
 export function App() {
+  const [search, startSearch] = useWeatherSearch();
+  const [locations, dispatch] = useSavedLocations();
+  const savedUnit = findSavedUnit(search, locations);
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+    <main className={styles.main}>
+      <h1 className={styles.title}>Weather Dashboard</h1>
+      <SearchBar onSearch={startSearch} />
+      <ErrorBoundary>
+        <SearchResult
+          state={search}
+          savedUnit={savedUnit}
+          onSave={(result) => dispatch({ type: 'added', result })}
+        />
+      </ErrorBoundary>
+      <ErrorBoundary>
+        <SavedLocations locations={locations} dispatch={dispatch} />
+        <ErrorTrigger />
+      </ErrorBoundary>
     </main>
   );
+}
+
+/** Units of the saved entry for the found city, or undefined when it is not saved. */
+function findSavedUnit(search: SearchState, locations: SavedLocation[]): Unit | undefined {
+  return search.status === 'success'
+    ? locations.find(({ id }) => id === search.result.id)?.unit
+    : undefined;
 }
