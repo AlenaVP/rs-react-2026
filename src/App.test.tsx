@@ -151,3 +151,22 @@ describe('App: restoring after a reload', () => {
     expect(await within(savedList).findByText('4°C')).toBeInTheDocument();
   });
 });
+
+describe('App: error boundary', () => {
+  it('replaces only the saved-locations area when it crashes', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Throw test error' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong');
+    expect(screen.queryByRole('region', { name: 'Saved locations' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('City')).toBeInTheDocument();
+    expect(screen.getByText(/see the current weather/iu)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('region', { name: 'Saved locations' })).toBeInTheDocument();
+  });
+});

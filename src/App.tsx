@@ -1,3 +1,5 @@
+import { ErrorBoundary } from './components/error-boundary/ErrorBoundary';
+import { ErrorTrigger } from './components/error-trigger/ErrorTrigger';
 import { SavedLocations } from './components/saved-locations/SavedLocations';
 import { SearchBar } from './components/search-bar/SearchBar';
 import { SearchResult } from './components/search-result/SearchResult';
@@ -17,12 +19,17 @@ export function App() {
     <main className={styles.main}>
       <h1 className={styles.title}>Weather Dashboard</h1>
       <SearchBar onSearch={startSearch} />
-      <SearchResult
-        state={search}
-        savedUnit={savedUnit}
-        onSave={(result) => dispatch({ type: 'added', result })}
-      />
-      <SavedLocations locations={locations} dispatch={dispatch} />
+      <ErrorBoundary>
+        <SearchResult
+          state={search}
+          savedUnit={savedUnit}
+          onSave={(result) => dispatch({ type: 'added', result })}
+        />
+      </ErrorBoundary>
+      <ErrorBoundary>
+        <SavedLocations locations={locations} dispatch={dispatch} />
+        <ErrorTrigger />
+      </ErrorBoundary>
     </main>
   );
 }
