@@ -1,0 +1,27 @@
+.panel {
+  padding: var(--space-20);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.hint {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.loading {
+  display: block;
+  text-align: center;
+  color: var(--color-text-label);
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-control);
+}

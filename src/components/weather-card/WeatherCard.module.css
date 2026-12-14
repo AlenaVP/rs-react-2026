@@ -1,0 +1,38 @@
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-20);
+}
+
+.city {
+  margin: 0;
+  font-size: var(--font-size-h2);
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.place {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.reading {
+  text-align: right;
+}
+
+.temp {
+  margin: 0;
+  font-size: var(--font-size-temp);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.meta {
+  margin: var(--space-8) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
