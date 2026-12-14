@@ -131,3 +131,23 @@ describe('App: persistence', () => {
     expect(within(savedList).getByText('-2°C')).toBeInTheDocument();
   });
 });
+
+describe('App: restoring after a reload', () => {
+  it('loads weather for a restored city that has none', async () => {
+    localStorage.setItem(
+      'weather-dashboard:saved-locations',
+      JSON.stringify([
+        { id: 625144, name: 'Minsk', latitude: 53.9, longitude: 27.57, unit: 'metric' },
+      ]),
+    );
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      jsonResponse({ current: { temperature_2m: 4.4, weather_code: 0 } }),
+    );
+
+    render(<App />);
+
+    const savedList = screen.getByRole('region', { name: 'Saved locations' });
+    expect(within(savedList).getByRole('status')).toHaveTextContent(/refreshing/iu);
+    expect(await within(savedList).findByText('4°C')).toBeInTheDocument();
+  });
+});

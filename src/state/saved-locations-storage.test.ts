@@ -23,21 +23,21 @@ describe('restoreSavedLocations', () => {
     expect(restoreSavedLocations([saved, { name: 'No id' }, null])).toEqual([saved]);
   });
 
-  it('turns a saved loading or error item back into a resting one', () => {
+  it('resets the saved request lifecycle', () => {
     const restored = restoreSavedLocations([
       { ...saved, status: 'loading' },
       { ...saved, id: 1, weather: undefined, status: 'error', error: 'Oops' },
     ]);
     expect(restored).toEqual([
       { ...saved, status: 'success' },
-      { ...saved, id: 1, weather: undefined, status: 'idle' },
+      { ...saved, id: 1, weather: undefined, status: 'loading' },
     ]);
     expect(restored[1]).not.toHaveProperty('error');
   });
 
   it('drops weather with a wrong shape', () => {
     const [item] = restoreSavedLocations([{ ...saved, weather: { tempDeg: 'hot' } }]);
-    expect(item).toMatchObject({ weather: undefined, status: 'idle' });
+    expect(item).toMatchObject({ weather: undefined, status: 'loading' });
   });
 });
 

@@ -29,8 +29,11 @@ function isSavedLocation(value: unknown): value is SavedLocation {
 }
 
 /**
- * Turns whatever was saved into a valid list: skips broken items and drops the
- * request lifecycle (a saved 'loading' or 'error' must not survive a reload).
+ * Turns whatever was saved into a valid list: skips broken items and ignores
+ * the saved status and error, because they belonged to requests of the
+ * previous page. The status is derived from the data instead: an item with weather
+ * starts as 'success', an item without weather starts as 'loading', so it fetches
+ * right away.
  */
 export function restoreSavedLocations(saved: unknown): SavedLocation[] {
   if (!Array.isArray(saved)) {
@@ -48,7 +51,7 @@ export function restoreSavedLocations(saved: unknown): SavedLocation[] {
         country: typeof item.country === 'string' ? item.country : undefined,
         unit: item.unit,
         weather,
-        status: weather ? 'success' : 'idle',
+        status: weather ? 'success' : 'loading',
       };
     });
 }
