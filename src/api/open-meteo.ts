@@ -42,7 +42,7 @@ async function geocodeCity(name: string, signal: AbortSignal): Promise<GeoResult
   return result;
 }
 
-async function fetchCurrentWeather(
+export async function fetchCurrentWeather(
   latitude: number,
   longitude: number,
   unit: Unit,

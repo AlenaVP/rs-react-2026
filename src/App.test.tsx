@@ -72,4 +72,45 @@ describe('App: saved locations', () => {
     expect(within(savedList).getByText('No saved locations yet')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save location' })).toBeEnabled();
   });
+
+  it('refreshes a saved city on its own', async () => {
+    mockMinskWeather().mockResolvedValueOnce(
+      jsonResponse({ current: { temperature_2m: 3.2, weather_code: 61 } }),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+    await searchFor('Minsk');
+    await user.click(await screen.findByRole('button', { name: 'Save location' }));
+
+    await user.click(screen.getByRole('button', { name: 'Refresh Minsk' }));
+
+    const savedList = screen.getByRole('region', { name: 'Saved locations' });
+    expect(await within(savedList).findByText('3°C')).toBeInTheDocument();
+    expect(within(savedList).getByText(/rain/iu)).toBeInTheDocument();
+  });
+});
+
+describe('App: saving in other units', () => {
+  it('overwrites the saved city when it is saved again in other units', async () => {
+    mockMinskWeather()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          results: [{ id: 625144, name: 'Minsk', latitude: 53.9, longitude: 27.57 }],
+        }),
+      )
+      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 29.1, weather_code: 0 } }));
+    const user = userEvent.setup();
+    render(<App />);
+    await searchFor('Minsk');
+    await user.click(await screen.findByRole('button', { name: 'Save location' }));
+
+    await user.click(screen.getByRole('radio', { name: /imperial/iu }));
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+    await user.click(await screen.findByRole('button', { name: 'Update to °F' }));
+
+    const savedList = screen.getByRole('region', { name: 'Saved locations' });
+    expect(within(savedList).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(savedList).getByText('29°F')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Saved' })).toBeDisabled();
+  });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from 'react';
 import { fetchWeatherForCity } from './api/open-meteo';
-import { toUserMessage } from './api/weather-api-error';
+import { isAbortError, toUserMessage } from './api/weather-api-error';
 import { SavedLocations } from './components/saved-locations/SavedLocations';
 import { SearchBar } from './components/search-bar/SearchBar';
 import { SearchResult } from './components/search-result/SearchResult';
@@ -33,7 +33,7 @@ export function App() {
         const result = await fetchWeatherForCity(q, controller.signal);
         setSearch({ status: 'success', result });
       } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') {
+        if (isAbortError(error)) {
           return;
         }
         setSearch({ status: 'error', error: toUserMessage(error) });
