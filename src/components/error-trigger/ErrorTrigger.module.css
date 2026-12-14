@@ -1,0 +1,17 @@
+.trigger {
+  align-self: flex-end;
+  height: var(--control-height);
+  padding: 0 14px;
+  border: 1px dashed var(--color-danger-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
