@@ -114,3 +114,20 @@ describe('App: saving in other units', () => {
     expect(screen.getByRole('button', { name: 'Saved' })).toBeDisabled();
   });
 });
+
+describe('App: persistence', () => {
+  it('keeps saved cities after a reload', async () => {
+    mockMinskWeather();
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await searchFor('Minsk');
+    await user.click(await screen.findByRole('button', { name: 'Save location' }));
+    unmount();
+
+    render(<App />);
+
+    const savedList = screen.getByRole('region', { name: 'Saved locations' });
+    expect(within(savedList).getByText('Minsk')).toBeInTheDocument();
+    expect(within(savedList).getByText('-2°C')).toBeInTheDocument();
+  });
+});

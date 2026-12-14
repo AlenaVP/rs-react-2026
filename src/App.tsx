@@ -1,10 +1,10 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fetchWeatherForCity } from './api/open-meteo';
 import { isAbortError, toUserMessage } from './api/weather-api-error';
 import { SavedLocations } from './components/saved-locations/SavedLocations';
 import { SearchBar } from './components/search-bar/SearchBar';
 import { SearchResult } from './components/search-result/SearchResult';
-import { savedLocationsReducer } from './state/saved-locations-reducer';
+import { useSavedLocations } from './hooks/use-saved-locations';
 import type { SavedLocation } from './types/location';
 import type { Query } from './types/query';
 import type { SearchState } from './types/search-state';
@@ -14,7 +14,7 @@ import styles from './App.module.css';
 export function App() {
   const [query, setQuery] = useState<Query | null>(null);
   const [search, setSearch] = useState<SearchState>({ status: 'idle' });
-  const [locations, dispatch] = useReducer(savedLocationsReducer, []);
+  const [locations, dispatch] = useSavedLocations();
   const savedUnit = findSavedUnit(search, locations);
 
   function handleSearch(q: Query) {
