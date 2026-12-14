@@ -1,3 +1,5 @@
+import { WeatherApiError } from './weather-api-error';
+
 export async function getJson<T>(
   url: string,
   signal: AbortSignal,
@@ -5,7 +7,7 @@ export async function getJson<T>(
 ): Promise<T> {
   const response = await fetch(url, { signal });
   if (!response.ok) {
-    throw new Error(errorMessage);
+    throw new WeatherApiError(errorMessage);
   }
   return (await response.json()) as T;
 }
