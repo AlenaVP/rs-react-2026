@@ -12,6 +12,7 @@ export interface CityData {
 export interface SavedLocation extends CityData {
   unit: Unit;
   status: Status;
+  country?: string;
   weather?: Weather;
   error?: string;
 }
