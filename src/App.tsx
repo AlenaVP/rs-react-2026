@@ -1,55 +1,22 @@
-import { useEffect, useState } from 'react';
-import { fetchWeatherForCity } from './api/open-meteo';
-import { isAbortError, toUserMessage } from './api/weather-api-error';
 import { SavedLocations } from './components/saved-locations/SavedLocations';
 import { SearchBar } from './components/search-bar/SearchBar';
 import { SearchResult } from './components/search-result/SearchResult';
 import { useSavedLocations } from './hooks/use-saved-locations';
+import { useWeatherSearch } from './hooks/use-weather-search';
 import type { SavedLocation } from './types/location';
-import type { Query } from './types/query';
 import type { SearchState } from './types/search-state';
 import type { Unit } from './types/unit';
 import styles from './App.module.css';
 
 export function App() {
-  const [query, setQuery] = useState<Query | null>(null);
-  const [search, setSearch] = useState<SearchState>({ status: 'idle' });
+  const [search, startSearch] = useWeatherSearch();
   const [locations, dispatch] = useSavedLocations();
   const savedUnit = findSavedUnit(search, locations);
-
-  function handleSearch(q: Query) {
-    setQuery(q);
-    setSearch({ status: 'loading' });
-  }
-
-  useEffect(() => {
-    if (!query) {
-      return;
-    }
-    const controller = new AbortController();
-
-    async function load(q: Query) {
-      try {
-        const result = await fetchWeatherForCity(q, controller.signal);
-        setSearch({ status: 'success', result });
-      } catch (error) {
-        if (isAbortError(error)) {
-          return;
-        }
-        setSearch({ status: 'error', error: toUserMessage(error) });
-      }
-    }
-
-    load(query);
-    return () => {
-      controller.abort();
-    };
-  }, [query]);
 
   return (
     <main className={styles.main}>
       <h1 className={styles.title}>Weather Dashboard</h1>
-      <SearchBar onSearch={handleSearch} />
+      <SearchBar onSearch={startSearch} />
       <SearchResult
         state={search}
         savedUnit={savedUnit}
