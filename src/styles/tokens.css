@@ -47,6 +47,7 @@
   --font-size-h1: 28px;
   --font-size-h1-large: 32px;
   --font-size-display: 160px;
+  --font-weight-h1: 800;
   --letter-spacing-label: 0.08em;
   --line-height-base: 1.5;
   --line-height-heading: 1.2;
@@ -72,6 +73,7 @@
   /* layout */
   --control-height: 44px;
   --header-height: 64px;
+  --about-page-width: 784px;
   --content-width: 1200px;
   --content-padding: 32px;
   --card-min-width: 240px;
