@@ -13,8 +13,10 @@
  * ===================== /AI-COACH-RULES =====================
  */
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { App } from './App.tsx';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import { AboutPage } from './pages/about-page/AboutPage';
+import { NotFoundPage } from './pages/not-found-page/NotFoundPage';
 import './styles/global.css';
 
 const rootElement = document.querySelector('#root');
@@ -22,8 +24,14 @@ if (!rootElement) {
   throw new Error('Root element #root was not found in index.html');
 }
 
-createRoot(rootElement).render(
+ReactDOM.createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<AboutPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
   </StrictMode>,
 );
