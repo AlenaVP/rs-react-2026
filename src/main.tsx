@@ -18,6 +18,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { AboutPage } from './pages/about-page/AboutPage';
 import { NotFoundPage } from './pages/not-found-page/NotFoundPage';
 import './styles/global.css';
+import { RootLayout } from './layouts/root-layout/RootLayout';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
@@ -28,9 +29,11 @@ ReactDOM.createRoot(rootElement).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<AboutPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route element={<RootLayout />}>
+          <Route path="/" element={<AboutPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   </StrictMode>,

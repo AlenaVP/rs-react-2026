@@ -1,5 +1,6 @@
 import { useLocation, Link } from 'react-router';
 import { PageHeader } from '../../components/page-header/PageHeader';
+import { PATH } from '../../routes/path';
 import styles from './NotFoundPage.module.css';
 
 export function NotFoundPage() {
@@ -23,10 +24,10 @@ export function NotFoundPage() {
       </PageHeader>
 
       <div className={styles.actions}>
-        <Link className={`${styles.action} ${styles.actionPrimary}`} to="/characters?page=1">
+        <Link className={`${styles.action} ${styles.actionPrimary}`} to={PATH.charactersStart}>
           Back to characters →
         </Link>
-        <Link className={`${styles.action} ${styles.actionSecondary}`} to="/about">
+        <Link className={`${styles.action} ${styles.actionSecondary}`} to={PATH.about}>
           About
         </Link>
       </div>
