@@ -153,3 +153,153 @@
   - E2E scope & structure (Playwright): Unresolved (not student's call) — not reached this session.
 - **TODO (next session):** components, data loading, loading/error states; `NotFoundPage` stub;
   unit test for the About page; push `routing_alenavp`.
+
+## 2026-12-19 — Review of the staged NotFoundPage; rendering a routed component in a test
+
+- **Did:** reviewed the staged `NotFoundPage` (+ styles), the new `visual` prop of `PageHeader`, and the
+  token renames (`--font-weight-h1` → `--font-weight-extrabold`, `--about-page-width` → `--page-width`; no
+  old names left in `src`). Findings: typo in the test name; unstaged `main.tsx` drops `<StrictMode>`.
+- **Options considered:** ways to give a component a router in a unit test: `<MemoryRouter>`
+  (`initialEntries`), `createMemoryRouter` + `<RouterProvider>`, `createRoutesStub`. Reading:
+  `docs/router.md` → _Hooks_ / _API Reference_, `docs/README.md` → RTL.
+- **Decision & justification:** Unresolved (not student's call) — explanation step; the student picks the
+  wrapper next.
+- **Concepts explained:** why `useLocation` / `<Link>` throw outside a router (they read router context);
+  in-memory history in tests vs browser history in the app.
+- **TODO:** choose the test wrapper and make the test pass; fix the review findings.
+
+## 2026-12-19 — Router wrapper in unit tests; review of Header and RootLayout
+
+- **Did:** `NotFoundPage.test.tsx` now renders inside `<MemoryRouter>` and checks the
+  shown wrong path via `initialEntries`. Staged: `Header` (`NavLink` nav), `RootLayout` (`Header` +
+  `<main>` + `<Outlet />`), their tests, and `main.tsx` with a pathless layout route around the pages.
+- **Options considered:** `<MemoryRouter>`, `createMemoryRouter` + `<RouterProvider>`,
+  `createRoutesStub`; criterion: match the router mode chosen on 2026-12-18.
+- **Decision & justification:** `<MemoryRouter>` — "because I use declarative mode".
+- **Concepts explained:** `MemoryRouter` keeps history in an array in memory (no address bar, no
+  `window.history`), so each test starts from a known URL and tests don't share state; `initialEntries` /
+  `initialIndex`; `NavLink` sets `aria-current="page"` itself; a layout test should check the layout's own
+  job, not repeat the child component's tests; StrictMode is a dev-only check (double render / effect
+  re-run) that reveals missing effect cleanup.
+- **Skills used:** /explain, /review
+- **TODO:** RootLayout test names and the duplicated `aria-current` test; show the StrictMode lint error.
+
+## 2026-12-19 — RootLayout tests fixed; StrictMode with the router; flaky tests
+
+- **Did:** the student renamed the RootLayout tests and removed the duplicated `aria-current` test (it
+  stays in `Header.test.tsx`). Confirmed the StrictMode lint error was the unused import. Added
+  `src/utils/page-url.ts` (`PAGE_URL`) for the repeated paths.
+- **Options considered:** — (review and explanation step)
+- **Decision & justification:** Unresolved (not student's call) — no decision point; StrictMode
+  placement explained as a fact (outermost wrapper).
+- **Concepts explained:** `<StrictMode>` wraps the whole tree, router included; StrictMode checks run in
+  dev only; a "flaky" test passes or fails without code changes (shared state, test order, timing,
+  real network), and `MemoryRouter` per test is one way to avoid it.
+- **Skills used:** /explain, /review
+- **TODO:** decide whether to bring back `<StrictMode>`; `PAGE_URL.characters` hardcodes `page=1`, revisit
+  when pagination is built.
+
+## 2026-12-19 — StrictMode back; review of Header, RootLayout, PAGE_URL
+
+- **Did:** the student restored `<StrictMode>` around `<BrowserRouter>` in `main.tsx` (already
+  committed) and moved the repeated paths into `PAGE_URL` (`about`, `characters`, `charactersPage1`), used
+  in `Header`, `NotFoundPage` and their tests. Review findings: `styles.main` has no `.main` rule in
+  `RootLayout.module.css`; `PAGE_URL.characters` is not used yet; the `/characters/iu` link query in
+  `Header.test.tsx` passes only because the logo says "Character" without "s"; `Header.test.tsx:19` is
+  likely over the formatter's line width.
+- **Options considered:** — (review step)
+- **Decision & justification:** StrictMode — the student brought it back after the explanation; the
+  lint error was the unused import. Flaky-test risks: the student named "real network" as the critical
+  one for the character list test and will handle the rest while writing tests.
+- **Concepts explained:** why a loose regex in `getByRole({ name })` can match the wrong element.
+- **TODO:** testing strategy decision (unit vs E2E, how to mock the network) — next step.
+
+## 2026-12-19 — Student's calls on review findings (CSS class, test queries, sizes)
+
+- **Did:** the student wrapped `Header.test.tsx:19` for the formatter. Kept the regex queries in
+  `Header.test.tsx`, kept `40px` / `14px` in `.link`.
+- **Options considered:** for link queries: regex vs exact name; for sizes: token vs raw value.
+- **Decision & justification:** different query styles — "different things are compared in different tests";
+  raw sizes — "most sizes are one-off values, a designer won't make every spacing the same".
+- **Concepts explained:** a spacing scale is a limited set of steps (the existing `--space-*`), not one value
+  for everything.
+- **TODO:** commit the staged work; next step — testing strategy decision (unit vs E2E, network mocking).
+
+## 2026-12-19 — Raw sizes vs tokens; testing strategy introduced
+
+- **Did:** the student committed the layout work (`4aba0ed`). Testing strategy concepts explained; options
+  presented.
+- **Options considered:** unit/RTL vs E2E split per feature (routing, pagination, detail, search, 404);
+  network mocking level in unit tests: stub the global `fetch` (`vi.stubGlobal` / `vi.spyOn`), mock the
+  app's own API module (`vi.mock`), or a request-interception library (extra dependency). Criteria: what
+  each test proves, speed and stability, how close to real behavior, how much setup, coverage thresholds.
+  Reading: `docs/README.md` → Vitest, React Testing Library, Playwright; `docs/TASK.md` → Features 8–9.
+- **Decision & justification:** sizes — keeps raw values for one-off sizes: "a shared size token would
+  change every other place that uses it; named tokens for every element would make the tokens file hard
+  to read; this is my code, I'm trying what works for me". Testing strategy — Unresolved (not student's
+  call) — options presented this turn, student's choice pending.
+- **Concepts explained:** testing strategy; RTL (render in jsdom, query like a user by role/text); E2E
+  (whole built app in a real browser, user journeys); Playwright (runner + browser automation, locators,
+  auto-waiting); global `fetch` (the browser/Node function the app calls, which a test can replace).
+- **Skills used:** /explain
+- **TODO:** student picks the unit/E2E split and the network mocking level, with a one-line reason.
+
+## 2026-12-19 — Naming the paths object; levels of network mocking
+
+- **Did:** explanations only; no code changed.
+- **Options considered:** network mocking levels: own API module (`vi.mock`), global
+  `fetch` (`vi.stubGlobal`), request-interception library (e.g. MSW); criteria: how much of the real
+  code runs, setup cost, coupling to URLs/response shape, extra dependency.
+- **Decision & justification:** Unresolved (not student's call) — naming and mocking level still open;
+  the student concluded that every feature can be tested at several levels depending on what is
+  checked, and that only user journeys need the real browser with the whole app.
+- **Concepts explained:** the request chain (component → API function → `fetch` → network → server) and
+  that the mocking level decides where the chain is cut; MSW as an example of interception; unit vs
+  integration (RTL with several components + router) vs E2E; `vi.mock` (replace a module's exports for a
+  test file, hoisted) and `vi.stubGlobal` (replace a global, undo with `vi.unstubAllGlobals`).
+- **Skills used:** /explain
+- **TODO:** student picks the mocking level and the unit/E2E split.
+
+## 2026-12-19 — Testing strategy: too early to choose; mocking basics
+
+- **Did:** explanations only; no code changed.
+- **Options considered:** decide the mocking level and the unit/E2E split now, or defer until the first
+  data-loading code (API function + list page) exists.
+- **Decision & justification:** Unresolved (not student's call) — the student has not written network
+  tests or pagination yet, so the criteria could not be applied; the coach offered to defer, student's
+  answer pending.
+- **Concepts explained:** the three features are separate (pagination, detail view, search), not
+  "search details"; an ES module is a file with `export`, imported by any other file; a `vi.mock` factory
+  is a function that returns the fake module's exports; `vi.fn()` returns `undefined` by default but is
+  configurable (`mockResolvedValue`) and records its calls; MSW (handlers per URL, network-level
+  interception in Node via `setupServer`).
+- **Skills used:** /explain
+- **TODO:** student decides whether to defer the testing strategy; next — the first data-loading step.
+
+## 2026-12-20 — Testing strategy deferred; routes extracted; pre-push review
+
+- **Did:** the student committed `8deffda`: routes moved into `AppRoutes` (pathless `RootLayout` route,
+  index route redirecting to `/characters?page=1` with `<Navigate replace>`, `CharactersPage` stub with an
+  `<Outlet />`, `*` → 404), `App` now renders `<BrowserRouter basename={BASE_URL}>`, the paths object is
+  now in `src/routes/path.ts`, `LocationDisplay` test helper, `AppRoutes` tests, the starter `App.test.tsx`
+  removed and the example E2E spec updated. Review findings: `'keeps the header on every page'` checks one
+  path only; `CHANGELOG.md`, `CharactersPage.tsx` and `CharactersPage.module.css` are not committed, so they
+  will not be pushed.
+- **Options considered:** testing strategy — decide now or defer.
+- **Decision & justification:** Testing strategy (mocking level, unit/E2E split): Deferred by student —
+  "until the next session".
+- **Concepts explained:** —
+- **Skills used:** /review
+- **TODO:** commit or keep local the uncommitted files before pushing.
+
+## 2026-12-20 — End of session: open decision points
+
+- **Did:** session wrap-up.
+- **Options considered:** —
+- **Decision & justification:** decision points status —
+  - Router choice: React Router (logged 2026-12-18).
+  - React Router mode: declarative (logged 2026-12-18).
+  - URL schema: item in the path, page and search in the query (logged 2026-12-18).
+  - Testing strategy: Deferred by student — revisit next session.
+  - E2E scope & structure (Playwright): Unresolved (not student's call) — not reached.
+- **TODO (next session):** testing strategy; data loading for the character list; pagination.
