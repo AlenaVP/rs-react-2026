@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { LocationDisplay } from '../test/location-display';
 import { AppRoutes } from './AppRoutes';
@@ -37,6 +37,5 @@ describe('AppRoutes', () => {
   it.each(['/characterz/abc', '/', PATH.about])('keeps the header on every page (%s)', (route) => {
     renderAppRoutes(route);
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
-    cleanup();
   });
 });

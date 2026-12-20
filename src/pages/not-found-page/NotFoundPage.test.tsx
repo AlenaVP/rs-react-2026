@@ -15,7 +15,7 @@ describe('NotFoundPage', () => {
     );
   });
 
-  it('shows wrong location', () => {
+  it('shows the requested path', () => {
     render(
       <MemoryRouter initialEntries={['/characterz/abc']}>
         <NotFoundPage />
