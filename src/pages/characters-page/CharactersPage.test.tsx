@@ -84,6 +84,25 @@ describe('CharactersPage empty and error states', () => {
     );
   });
 
+  it('says the page does not exist for a search with fewer pages, keeping the search', async () => {
+    mockFetchAlways(NOTHING_HERE_BODY, 404);
+    renderAt('/characters?page=99&search=rick');
+
+    expect(await screen.findByText('Page 99 doesn’t exist')).toBeInTheDocument();
+    expect(screen.queryByText(/no characters match/iu)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to page 1' })).toHaveAttribute(
+      'href',
+      '/characters?page=1&search=rick',
+    );
+  });
+
+  it('says nothing is found when the first page without a search is empty', async () => {
+    mockFetchAlways(NOTHING_HERE_BODY, 404);
+    renderAt('/characters?page=1');
+
+    expect(await screen.findByText('No characters found')).toBeInTheDocument();
+  });
+
   it('shows an error when the request fails', async () => {
     mockFetchAlways({ error: 'boom' }, 500);
     renderAt('/characters?page=1');

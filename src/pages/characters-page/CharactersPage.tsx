@@ -17,6 +17,31 @@ type CharactersResultProps = {
   getLink: (id: number) => string;
 };
 
+// The API answers 404 both when nothing matches and when the page is past the last one.
+// Page 1 is empty only if nothing matches; a later empty page simply does not exist.
+function EmptyResult({ page, search }: { page: number; search: string }) {
+  if (page > 1) {
+    const firstPage = new URLSearchParams({ page: '1' });
+    if (search) {
+      firstPage.set('search', search);
+    }
+    return (
+      <Message
+        title={`Page ${page} doesn’t exist`}
+        text={search ? `There are fewer pages of results for “${search}”.` : undefined}
+        action={<Link to={`${PATH.characters}?${firstPage}`}>Go to page 1</Link>}
+      />
+    );
+  }
+  return (
+    <Message
+      title={search ? `No characters match “${search}”` : 'No characters found'}
+      text={search ? 'Check the spelling or try a shorter name.' : undefined}
+      action={search ? <Link to={PATH.charactersStart}>Clear search</Link> : undefined}
+    />
+  );
+}
+
 function CharactersResult({ state, page, search, selectedId, getLink }: CharactersResultProps) {
   if (state.status === 'loading') {
     return <Loader label="Loading characters…" />;
@@ -25,18 +50,7 @@ function CharactersResult({ state, page, search, selectedId, getLink }: Characte
     return <Message tone="error" title="Couldn’t load characters" text={state.error} />;
   }
   if (state.data.results.length === 0) {
-    return search ? (
-      <Message
-        title={`No characters match “${search}”`}
-        text="Check the spelling or try a shorter name."
-        action={<Link to={PATH.charactersStart}>Clear search</Link>}
-      />
-    ) : (
-      <Message
-        title={`Page ${page} doesn’t exist`}
-        action={<Link to={PATH.charactersStart}>Go to page 1</Link>}
-      />
-    );
+    return <EmptyResult page={page} search={search} />;
   }
   return (
     <CharacterList characters={state.data.results} selectedId={selectedId} getLink={getLink} />
