@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isAbortError, toUserMessage } from '../api/api-error';
+import { toUserMessage } from '../api/api-error';
 import { getCharacters } from '../api/rick-and-morty';
 import type { Character, PagedResponse } from '../api/rick-and-morty-contract';
 import type { AsyncState } from '../types/async-state';
@@ -25,13 +25,14 @@ export function useCharacters(page: number, search: string): AsyncState<PagedRes
     async function load() {
       try {
         const data = await getCharacters({ page, search }, controller.signal);
-        // An answer that arrives after the request was aborted belongs to an old page or id.
+        // An answer that arrives after the request was aborted belongs to an old page or search.
         if (controller.signal.aborted) {
           return;
         }
         setResult({ page, search, state: { status: 'success', data } });
       } catch (error) {
-        if (controller.signal.aborted || isAbortError(error)) {
+        // Aborting makes fetch fail with AbortError; a late failure of an old request is ignored too.
+        if (controller.signal.aborted) {
           return;
         }
         setResult({ page, search, state: { status: 'error', error: toUserMessage(error) } });

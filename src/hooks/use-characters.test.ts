@@ -53,6 +53,22 @@ describe('useCharacters requests', () => {
     );
   });
 
+  it('aborts the old request and asks again when the search changes', () => {
+    getCharactersMock.mockReturnValue(deferred<PagedResponse<Character>>().promise);
+
+    const { result, rerender } = renderHook(({ search }) => useCharacters(1, search), {
+      initialProps: { search: '' },
+    });
+    rerender({ search: 'rick' });
+
+    expect(result.current).toEqual({ status: 'loading' });
+    expect(getCharactersMock).toHaveBeenLastCalledWith(
+      { page: 1, search: 'rick' },
+      expect.any(AbortSignal),
+    );
+    expect(getCharactersMock.mock.calls[0]?.[1]?.aborted).toBe(true);
+  });
+
   it('aborts the old request and reports loading as soon as the page changes', () => {
     getCharactersMock.mockReturnValue(deferred<PagedResponse<Character>>().promise);
 
@@ -89,6 +105,28 @@ describe('useCharacters race', () => {
       page1.resolve(charactersPage1);
       await page1.promise;
     });
+    expect(result.current).toEqual({ status: 'success', data: charactersPage2 });
+  });
+
+  it('ignores a late error of the old page', async () => {
+    const page1 = deferred<PagedResponse<Character>>();
+    const page2 = deferred<PagedResponse<Character>>();
+    getCharactersMock.mockReturnValueOnce(page1.promise).mockReturnValueOnce(page2.promise);
+
+    const { result, rerender } = renderHook(({ page }) => useCharacters(page, ''), {
+      initialProps: { page: 1 },
+    });
+    rerender({ page: 2 });
+
+    await act(async () => {
+      page2.resolve(charactersPage2);
+      await page2.promise;
+    });
+    await act(async () => {
+      page1.reject(new ApiError(500, 'https://rickandmortyapi.com/api/character?page=1'));
+      await page1.promise.catch(() => {});
+    });
+
     expect(result.current).toEqual({ status: 'success', data: charactersPage2 });
   });
 });

@@ -12,12 +12,6 @@ export function isNotFoundError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404;
 }
 
-export function isAbortError(error: unknown): boolean {
-  return (
-    typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError'
-  );
-}
-
 export function toUserMessage(error: unknown): string {
   if (error instanceof ApiError) {
     return `Server error (${error.status}). Try again later.`;

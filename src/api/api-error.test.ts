@@ -1,4 +1,4 @@
-import { ApiError, isAbortError, isNotFoundError, toUserMessage } from './api-error';
+import { ApiError, isNotFoundError, toUserMessage } from './api-error';
 
 describe('ApiError', () => {
   it('keeps the HTTP status and names the failed URL', () => {
@@ -15,18 +15,6 @@ describe('isNotFoundError', () => {
     expect(isNotFoundError(new ApiError(404, '/x'))).toBe(true);
     expect(isNotFoundError(new ApiError(500, '/x'))).toBe(false);
     expect(isNotFoundError(new Error('404'))).toBe(false);
-  });
-});
-
-describe('isAbortError', () => {
-  it('recognises an aborted request', () => {
-    expect(isAbortError(new DOMException('Aborted', 'AbortError'))).toBe(true);
-  });
-
-  it('is false for other errors and non-errors', () => {
-    expect(isAbortError(new TypeError('Failed to fetch'))).toBe(false);
-    expect(isAbortError(null)).toBe(false);
-    expect(isAbortError('AbortError')).toBe(false);
   });
 });
 
