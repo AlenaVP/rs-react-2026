@@ -303,3 +303,74 @@
   - Testing strategy: Deferred by student — revisit next session.
   - E2E scope & structure (Playwright): Unresolved (not student's call) — not reached.
 - **TODO (next session):** testing strategy; data loading for the character list; pagination.
+
+## 2026-12-20 — Testing strategy: reading did not help; criteria turned into questions about the app
+
+- **Did:** explanations only; no code changed. The student read the Vitest, RTL and Playwright intro
+  pages and the Vitest mocking guide, and found them unhelpful for choosing a strategy.
+- **Options considered:** unit/RTL vs E2E split per feature; network mocking level (own API module, global
+  `fetch`, request-interception library). Criteria restated as questions about this app: which real code
+  must run in the test (e.g. the function that builds the URL from `page` and `search`); can the check be
+  made on one page in jsdom, or does it need several pages and a real browser.
+- **Decision & justification:** Unresolved (not student's call) — criteria restated this turn, student's
+  answer pending.
+- **Concepts explained:** intro pages describe tools, not strategy; a strategy comes from questions about
+  one's own features.
+- **TODO:** student answers the two questions (what the list test must prove; which journeys need a
+  browser).
+
+## 2026-12-20 — 404 E2E spec, API types and API layer
+
+- **Did:** the student committed `276afba` — `e2e/not-found.spec.ts`: one user-journey test (direct load of
+  an unknown URL → 404 inside the layout with the wrong path shown → "Back to characters" →
+  `/characters?page=1` with the list heading); `pnpm e2e` green. Committed `4f24fc7` — character and API
+  response types (`rick-and-morty-contract.ts`, `RequestStatus`). Staged the API layer: `getJson` (fetch +
+  `ApiError` on a non-OK status), `buildCharactersUrl`, `getCharacters` (404 → empty page),
+  `getCharacter`, error helpers. Review findings: `as T` trusts the response shape without a check; a 404
+  for an out-of-range page and for "no match" both become the same empty page; `getCharacter` takes a
+  number while the route param is a string (an invalid id may reach the API); user-facing text in the API
+  layer; `buildCharactersUrl` is a pure function testable without any mocking.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** a direct `page.goto` reaches the server first, so the 404 journey also proves the
+  server returns the app for unknown paths; jsdom as the DOM in unit tests; an example of a testing
+  strategy on a non-task app.
+- **Skills used:** /review
+- **TODO:** student picks which API finding to tackle first.
+
+## 2026-12-21 — Testing strategy; API client tests
+
+- **Did:** the student committed the API client (`fee8a7e`) and wrote its unit tests (not committed yet):
+  `buildCharactersUrl` without mocks; `getJson`, `getCharacters`, `getCharacter` with `fetch` replaced via
+  `vi.spyOn(globalThis, 'fetch')` (`src/test/mock-fetch.ts`, JSON fixtures in `src/test/fixtures.ts`);
+  `vi.restoreAllMocks()` after each test in `vitest.setup.ts`. `pnpm test`: 36 passed. Answers to the API
+  review: an invalid id (`abc`, `0`, `2.5`) is rejected on the detail page before any request; an
+  out-of-range page shows "not found" too; `as T` accepted for this task; user-facing error texts belong to
+  the UI.
+- **Options considered:** unit (no mocks) / RTL (mocked dependency) / E2E per part of the app; network
+  mocking level: own API module (`vi.mock`), global `fetch`, request-interception library. Criteria: the
+  cheapest level that proves what is needed; how much real code runs. Example given on a non-task app (a
+  bank transfer form).
+- **Decision & justification:** testing strategy — pure functions such as `buildCharactersUrl`: unit, no
+  mocks — "input in, string out, quick to check edge cases"; search component: RTL with the submit
+  function replaced by `vi.fn` — "check how the field reacts to the user; only that it called the submit
+  with the right data"; "enter → submit → result → Back → previous state from browser history": E2E, 1–2
+  tests — "a path across several screens with real navigation". API client tests mock the global `fetch`.
+- **Concepts explained:** why APIs change (versioning, field renames, a proxy returning an HTML error page);
+  a regression test guards code against future edits, not only today's mistakes; `AbortSignal` also stops
+  an older response from overwriting a newer one when page or search changes quickly.
+- **Skills used:** /review
+- **TODO:** commit the tests.
+
+## 2026-12-21 — End of session: mocking level by test target; open decision points
+
+- **Did:** the student committed the API client tests (`0717475`).
+- **Options considered:** network mocking level: own API module (`vi.mock`), global `fetch`,
+  request-interception library.
+- **Decision & justification:** mock by what is under test — API module tests replace the global `fetch`:
+  "I test the API module itself, I need to check how it works"; Characters page tests will replace the API
+  module: "check that the (mocked) data is displayed correctly on the page". Decision points status —
+  router, mode, URL schema and testing strategy are logged; E2E scope & structure (which journeys, page
+  object vs inline selectors): Unresolved (not student's call) — not reached.
+- **Concepts explained:** —
+- **TODO (next session):** the character list page: data loading, loading/error states, pagination.
