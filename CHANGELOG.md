@@ -536,3 +536,130 @@
   - Feature 9, E2E: decide scope and spec structure; journeys for paginating, opening and closing a
     detail, searching (the 404 spec exists).
   - Feature 8: check coverage against the thresholds (`pnpm test` with coverage).
+
+## 2026-12-21 — Search bar (review)
+
+- **Did:** the student staged the search: `SearchBar` (a `<search>` form with a hidden label, submits the
+  trimmed value, `initialValue` + `key={search}` so the field resets when the URL search changes) with RTL
+  tests, and the `useCharactersParams` hook (reads `page` / `search` from the URL; `setPage`;
+  `setSearch` sets `page=1` and removes an empty `search`); the Characters page uses both. Three page
+  tests for search. 81 tests green, lint, format and types clean. Mismatch found: `setSearch` changes only
+  the query, and the hook comment says the open detail stays, but the decision logged 2026-12-18 is
+  "close the detail on a new search". Not visible yet, because the `:characterId` route does not exist.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** —
+- **TODO:** make `setSearch` match the logged decision (or revisit the decision), then commit.
+
+## 2026-12-21 — New search closes the detail (re-review)
+
+- **Did:** the student changed `setSearch` to `useNavigate` with the pathname `PATH.characters` and a new
+  query (`page=1`, plus `search` when not empty), so a new search leaves the detail path; the hook
+  comment now matches the decision of 2026-12-18. 81 tests green, lint, format and types clean. No bugs
+  found.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** —
+- **TODO:** commit.
+
+## 2026-12-21 — E2E specs for pagination and search (review)
+
+- **Did:** the student committed `37ac920` (search in the URL) and `7aea64a` (a new search closes the
+  detail), then staged E2E work: `e2e/mock-api.ts` (a fake API through `page.route`: 45 generated
+  characters, paging by 20, name filter, 404 like the real API), `pagination.spec.ts` (Next, reload,
+  Back), `search.spec.ts` (search from page 2 resets to page 1 and survives reload; no-match state and
+  "Clear search"); the 404 spec now uses the mock too. `pnpm e2e`: 4 passed; lint, format and types clean
+  (e2e files type-check too). No bugs found.
+- **Options considered:** E2E scope & structure — journeys to cover; network: real API or mocked with
+  `page.route`; locators inline or in a page-object helper. Reading: `docs/README.md` → Playwright.
+- **Decision & justification:**
+  - Network: mocked with `page.route` and a fake set of 45 characters (3 pages, the same 404s as the real
+    API) — "tests don't depend on an external service; the downside is that the real API isn't checked,
+    but its contract and 404s are covered by the API-layer unit tests."
+  - Locators: role locators inline in the specs, no page objects — "one list screen and a few simple
+    journeys; page objects pay off with many pages and repeated actions. `getByRole` checks what the
+    user sees and accessibility too; only the repeated mock is shared, in `mock-api.ts`."
+- **Concepts explained:** —
+- **TODO:** commit; the detail journey once master-detail exists.
+
+## 2026-12-21 — useCharacter hook (review)
+
+- **Did:** the student committed `82a0915` (E2E specs for pagination and search) and wrote the
+  `useCharacter` hook for the detail view, not staged yet: an invalid id (`null`) is `not-found` without a
+  request; an API 404 becomes `not-found`, other errors a user message; a new id aborts the old request,
+  and a late answer or error for an old id is ignored. Hook tests mock the API module, as logged for the
+  testing strategy. 7 tests green, lint, format and types clean. No bugs found.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** —
+- **TODO:** stage and commit; the `:characterId` child route and the detail component.
+
+## 2026-12-21 — CharacterDetails component (review)
+
+- **Did:** the student committed `afa2f96` (`useCharacter` hook) and staged `CharacterDetails`: image
+  with the name as `alt`, `h2` name, status badge, and a `dl` of facts (species, type with a dash when
+  empty, gender, origin, location, number of episodes) with RTL tests. 3 tests green, lint, format and
+  types clean, all CSS variables defined. No bugs found.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** —
+- **TODO:** commit; the `:characterId` child route that loads the character and shows the details.
+
+## 2026-12-21 — Master-detail: the :characterId child route (review)
+
+- **Did:** the student committed `591515c` (`CharacterDetails`) and staged `CharacterDetailsPage` as the
+  `:characterId` child route of `/characters`, shown in the list's `Outlet` as an `aside` panel: loader
+  while loading, "Character not found" for an unknown or invalid id (no request for an invalid one),
+  an error message for other failures, and a close link that keeps page and search. Page tests through
+  `AppRoutes`: open from a card (the card gets `aria-current`), loader, close, the detail stays open on
+  Next, not found, invalid id, error. Matches the route tree and URL schema logged 2026-12-18. 98 unit
+  tests and 4 E2E green, lint, format and types clean, all CSS variables defined. No bugs found.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** —
+- **TODO:** commit; E2E journey for opening and closing a detail; coverage check.
+
+## 2026-12-21 — E2E spec for the detail view (review)
+
+- **Did:** the student committed `76e928c` (details in a nested route) and staged `e2e/details.spec.ts`:
+  open a detail from a card and close it, a direct link and a reload, an unknown id. `pnpm e2e`: 7
+  passed; lint and format clean. Bug found in the test: "closes them, keeping the page" starts on page 1,
+  so it would also pass if closing dropped the query — `/characters` is normalized to `?page=1`. The unit
+  test with `page=2&search=rick` does cover the behavior.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** —
+- **TODO:** start the close test on a page other than 1 (or rename it); commit; coverage check.
+
+## 2026-12-21 — Coverage check
+
+- **Did:** the student committed `6c00220` (E2E details spec; the close test renamed to "opens details next
+  to the list and closes them", so its name no longer claims more than it checks) and ran coverage:
+  statements 99.41%, branches 100%, functions 98.3%, lines 99.41% — above the thresholds (80 / 50 / 50 /
+  80), the coverage run passes. Uncovered: `App.tsx` (the `BrowserRouter` wrapper, exercised by E2E); type-only
+  files show 0 because they have no runtime code. No bugs found.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** —
+- **TODO:** —
+
+## 2026-12-21 — Deploy and final summary
+
+- **Did:** the student deployed the app to GitHub Pages: https://alenavp.github.io/rs-react-2026/routing/.
+  Checked: the deployed bundle is the latest build (search, details panel, 404 page are in it); deep
+  links (`/characters?page=2`, `/characters/1?page=1`, `/about`, an unknown path) are served the app
+  through the Pages 404 fallback, so they open in the SPA. Final state of the branch: 98 unit tests, 7
+  E2E specs (pagination, search, details, 404), coverage 99.41% statements, lint, format and types
+  clean. All features of the task are done: router with a nested layout, URL-synced pagination,
+  master-detail through `Outlet`, search in the URL, About, 404, unit and E2E tests, deploy.
+- **Options considered:** —
+- **Decision & justification:** decision points status —
+  - Router choice: React Router (logged 2026-12-18).
+  - React Router mode: declarative (logged 2026-12-18).
+  - URL schema: item in the path, page and search in the query; a new search closes the detail (logged
+    2026-12-18).
+  - Testing strategy and mocking levels: logged 2026-12-21.
+  - E2E scope & structure: mocked API through `page.route`, inline role locators, one spec per journey
+    (logged 2026-12-21).
+- **Concepts explained:** —
+- **TODO:** commit `CHANGELOG.md`.
