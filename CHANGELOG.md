@@ -374,3 +374,165 @@
   object vs inline selectors): Unresolved (not student's call) — not reached.
 - **Concepts explained:** —
 - **TODO (next session):** the character list page: data loading, loading/error states, pagination.
+
+## 2026-12-21 — parsePositiveInt; useCharacters hook (review)
+
+- **Did:** the student committed `parsePositiveInt` with unit tests (`43cd126`) and staged the
+  `useCharacters` hook and the `AsyncState<T>` type. The hook aborts the previous request on a new page or
+  search and stores page and search next to the result, so an old result shows as loading, not as data.
+- **Options considered:** for values such as `?page=007`, `1e2`, `0x10` (which `Number()` accepts):
+  accept them, or treat them as invalid. Criteria: one link per page for sharing; extra code and tests.
+  Reading: `docs/router.md` → Basic Routing.
+- **Decision & justification:** accept and normalize — the Characters page will redirect with `replace`
+  (`?page=007` → `?page=7`) — `replace` "so that Back does not return to `?page=007`".
+- **Concepts explained:** `Number()` also parses exponent, hex, a leading `+`, whitespace and huge values
+  (with lost precision).
+- **Skills used:** /review
+- **TODO:** —
+
+## 2026-12-21 — useCharacters tests (review)
+
+- **Did:** the student staged `use-characters.test.ts` (5 tests, green) and removed the unused
+  `RequestStatus` type. The coach withdrew an earlier wrong finding ("a 404 reaches the UI as a server
+  error"): `getCharacters` already turns a 404 into `EMPTY_PAGE` before the hook sees it. Review findings:
+  the hook tests mock the global `fetch`, so they re-check `getCharacters` (the 404 test duplicates the API
+  test); the abort test does not cover a late answer for the old page; both responses in it use the same
+  fixture.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step; the mocking level for hook
+  tests is asked, answer pending.
+- **Concepts explained:** —
+- **Skills used:** /review
+- **TODO:** student decides the mocking level for the hook tests and which finding to tackle first.
+
+## 2026-12-21 — useCharacters: API module mocked; late answers ignored
+
+- **Did:** the student committed `2a162f5` (hook) and `4b25e82`: hook tests now replace the API module
+  (`vi.mock`), a `deferred()` test helper controls when an answer arrives, a race test (page 1 answers
+  after page 2 is shown) and a page 2 fixture; the hook now ignores an answer or error that arrives after
+  its request was aborted. 5 tests green, lint clean. Review findings: `isAbortError` is now redundant next
+  to `signal.aborted`; the late-error path and a search change are not tested; "page or id" in a hook
+  comment; the commit message is cut off ("reques"). The coach's earlier wording "mock by what is under
+  test" was imprecise: what is meant is choosing the mock level by the test target.
+- **Options considered:** mocking level for hook tests: own API module or global `fetch`.
+- **Decision & justification:** the hook is tested with the API module mocked — "mock the dependencies,
+  which ideally are tested on their own level"; the hook "puts the fetch result into state, following
+  page and search", so the tests check loading, success with data and error with a message.
+- **Concepts explained:** a deferred promise lets a test decide the order in which answers arrive.
+- **Skills used:** /review
+- **TODO:** student picks which finding to tackle.
+
+## 2026-12-21 — useCharacters review closed; moving on to the Characters page
+
+- **Did:** the student committed `d454f3c` (commit message fixed) and `b3347eb`: `isAbortError` removed as
+  dead code, tests for a late error and for a search change, hook comments corrected. `pnpm test`: 51
+  passed, lint clean. The student pointed out that the review rounds took two days without progress on the
+  Characters page; the coach agreed that suggestion-level findings and extra questions were too many and
+  that one earlier finding was wrong. From now on reviews report bugs only, unless the student asks for
+  more.
+- **Options considered:** — (review step)
+- **Decision & justification:** `isAbortError` removed — "AbortError appears only after our
+  `controller.abort()`, so `signal.aborted` is already true".
+- **Concepts explained:** — (the student explained that `abort()` sets `signal.aborted` and dispatches the
+  `abort` event synchronously).
+- **Skills used:** /review
+- **TODO:** the Characters page — no new decision blocks it (router, mode, URL schema and testing strategy
+  are logged).
+
+## 2026-12-21 — Loader and Message components (review)
+
+- **Did:** the student staged `Loader` (`<output>` = status role, spinner hidden from screen readers) and
+  `Message` (neutral / error tone, error announced as `alert`, optional text and action) with RTL tests.
+  4 tests green, lint and types clean, all CSS variables defined. No bugs found.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** —
+- **TODO:** commit; use the components on the Characters page.
+
+## 2026-12-21 — CharacterCard and CharacterList components (review)
+
+- **Did:** the student committed `b6b3c24` (Loader, Message) and staged `CharacterCard` (a link with
+  image, name, status dot and species; `aria-current` on the selected card) and `CharacterList` (a grid of
+  cards; the link for each card comes from `getLink`, the selection from `selectedId`) with RTL tests.
+  11 component tests green, lint and types clean, all CSS variables defined. No bugs found.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** —
+- **TODO:** commit; wire the list into the Characters page.
+
+## 2026-12-21 — Characters page: list, URL normalization, empty and error states (review)
+
+- **Did:** the student committed `980f98f` (CharacterCard, CharacterList) and staged the Characters page:
+  page and search read from the URL, a non-canonical `page` replaced with `<Navigate replace>` (`abc`,
+  `0`, missing → 1, `007` → 7), loader / list / "no match" / "page doesn't exist" / error states, card
+  links keep page and search, count and "page X of Y" line; page tests through `AppRoutes` in a
+  `MemoryRouter`; `mockFetchAlways` helper; `LocationDisplay` changed from `<output>` to `<div>`. 68 tests
+  green, lint and types clean. Bug found: with a search, an out-of-range page (`?page=99&search=rick`,
+  API answers 404) shows "No characters match “rick”" and offers to clear the search, although Rick
+  exists.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step. The page tests mock the
+  global `fetch`, while the logged plan (2026-12-21) was to mock the API module; asked whether the plan
+  changed.
+- **Concepts explained:** —
+- **TODO:** fix the out-of-range-with-search message.
+
+## 2026-12-21 — Characters page: empty result told apart by page number
+
+- **Did:** the student committed `cb3e9a0` (the Characters page) and staged the fix for the earlier bug:
+  an empty page 1 means "nothing matches" (with "Clear search" when there is a search), an empty later
+  page means "page doesn't exist", and "Go to page 1" keeps the search. Two new page tests. 70 tests
+  green, lint and types clean. No bugs found.
+- **Options considered:** mocking level for page tests: own API module or global `fetch`.
+- **Decision & justification:** page tests mock the global `fetch`, a deliberate change from the earlier
+  plan — "hook tests mock the API module (module level); page tests are integration tests through
+  `AppRoutes`, so the network is mocked at the boundary, in `fetch`".
+- **Concepts explained:** —
+- **TODO:** commit.
+
+## 2026-12-21 — Pagination component (review)
+
+- **Did:** the student committed `78414a3` (empty-result fix) and wrote `Pagination` (Prev / Next
+  buttons, "Page X / Y", Prev disabled on the first page, Next on the last, `onPageChange` with the new
+  page number) with RTL tests; not staged yet, not wired into the page. 4 tests green, lint and types
+  clean, all CSS variables defined. No bugs found.
+- **Options considered:** — (review step)
+- **Decision & justification:** Unresolved (not student's call) — review step, no decision required.
+- **Concepts explained:** —
+- **TODO:** stage and commit; connect pagination to the URL on the Characters page.
+
+## 2026-12-21 — Pagination connected to the URL
+
+- **Did:** the student staged `Pagination` and connected it to the Characters page: Prev / Next change
+  only `page` in the query through `setSearchParams` (the search and an open detail stay; each page is a
+  history entry); pagination shows only after the data loads; the heading block moved into
+  `CharactersToolbar`; a page test for "Next keeps the search and requests page 2". 75 tests green, lint
+  and types clean. No bugs found.
+- **Options considered:** — (review step)
+- **Decision & justification:** an open detail stays open when the page changes — the student's comment
+  in the code: "only the query changes, so open details stay open; each page is a history entry".
+- **Concepts explained:** —
+- **TODO:** commit.
+
+## 2026-12-21 — End of session: what is done, what is next
+
+- **Did:** the student committed `24b6869` (pagination synced to the `page` param). This session the
+  Characters list became working end to end: `parsePositiveInt`, the `useCharacters` hook (abort, late
+  answers ignored), Loader, Message, CharacterCard, CharacterList, Pagination, the Characters page with URL
+  normalization and empty / error states. 75 tests green, lint and types clean.
+- **Options considered:** —
+- **Decision & justification:** decision points status —
+  - Router choice: React Router (logged 2026-12-18).
+  - React Router mode: declarative (logged 2026-12-18).
+  - URL schema: item in the path, page and search in the query (logged 2026-12-18).
+  - Testing strategy and mocking levels: logged 2026-12-21 (API module tests → `fetch`; hook tests → API
+    module; page tests through `AppRoutes` → `fetch`).
+  - E2E scope & structure (Playwright): Unresolved (not student's call) — not reached.
+- **Concepts explained:** —
+- **TODO (next session):**
+  - Feature 4, master-detail: the `:characterId` child route rendered in the `<Outlet />`, detail loading
+    with a loader, a close control; no item selected on first load.
+  - Feature 5, search: a search control; a new search resets `page` to 1 and updates the URL.
+  - Feature 9, E2E: decide scope and spec structure; journeys for paginating, opening and closing a
+    detail, searching (the 404 spec exists).
+  - Feature 8: check coverage against the thresholds (`pnpm test` with coverage).
