@@ -1,0 +1,54 @@
+.message {
+  min-height: 220px;
+  padding: var(--space-24);
+  border-radius: var(--radius-panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  text-align: center;
+}
+
+.neutral {
+  border: 1px dashed var(--color-border-strong);
+}
+
+.error {
+  border: 1px solid var(--color-danger-border);
+  background-color: var(--color-danger-soft);
+}
+
+.title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.error .title {
+  color: var(--color-danger);
+}
+
+.text {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
+.error .text {
+  color: var(--color-danger-text);
+}
+
+.action {
+  margin-top: var(--space-8);
+}
+
+.action :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--color-bg);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
