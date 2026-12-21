@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { AppRoutes } from '../../routes/AppRoutes';
 import { charactersPage1, NOTHING_HERE_BODY } from '../../test/fixtures';
@@ -42,6 +43,24 @@ describe('CharactersPage list', () => {
     expect(await screen.findByRole('link', { name: /rick sanchez/iu })).toHaveAttribute(
       'href',
       '/characters/1?page=2&search=rick',
+    );
+  });
+});
+
+describe('CharactersPage pagination', () => {
+  it('goes to the next page and keeps the search', async () => {
+    const user = userEvent.setup();
+    const fetchSpy = mockFetchAlways(charactersPage1);
+    renderAt('/characters?page=1&search=rick');
+
+    await screen.findByRole('link', { name: /rick sanchez/iu });
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/characters?page=2&search=rick');
+    await screen.findByText('826 characters · page 2 of 42');
+    expect(fetchSpy).toHaveBeenLastCalledWith(
+      'https://rickandmortyapi.com/api/character?page=2&name=rick',
+      expect.anything(),
     );
   });
 });

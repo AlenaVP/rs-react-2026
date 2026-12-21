@@ -1,8 +1,9 @@
 import { Link, Navigate, Outlet, useLocation, useParams, useSearchParams } from 'react-router';
-import type { Character, PagedResponse } from '../../api/rick-and-morty-contract';
+import type { Character, PagedResponse, PageInfo } from '../../api/rick-and-morty-contract';
 import { CharacterList } from '../../components/character-list/CharacterList';
 import { Loader } from '../../components/loader/Loader';
 import { Message } from '../../components/message/Message';
+import { Pagination } from '../../components/pagination/Pagination';
 import { useCharacters } from '../../hooks/use-characters';
 import { PATH } from '../../routes/path';
 import type { AsyncState } from '../../types/async-state';
@@ -15,6 +16,7 @@ type CharactersResultProps = {
   search: string;
   selectedId: number | null;
   getLink: (id: number) => string;
+  onPageChange: (page: number) => void;
 };
 
 // The API answers 404 both when nothing matches and when the page is past the last one.
@@ -42,7 +44,14 @@ function EmptyResult({ page, search }: { page: number; search: string }) {
   );
 }
 
-function CharactersResult({ state, page, search, selectedId, getLink }: CharactersResultProps) {
+function CharactersResult({
+  state,
+  page,
+  search,
+  selectedId,
+  getLink,
+  onPageChange,
+}: CharactersResultProps) {
   if (state.status === 'loading') {
     return <Loader label="Loading characters…" />;
   }
@@ -53,12 +62,35 @@ function CharactersResult({ state, page, search, selectedId, getLink }: Characte
     return <EmptyResult page={page} search={search} />;
   }
   return (
-    <CharacterList characters={state.data.results} selectedId={selectedId} getLink={getLink} />
+    <>
+      <CharacterList characters={state.data.results} selectedId={selectedId} getLink={getLink} />
+      <Pagination page={page} pages={state.data.info.pages} onPageChange={onPageChange} />
+    </>
+  );
+}
+
+type CharactersToolbarProps = {
+  page: number;
+  info: PageInfo | null;
+};
+
+function CharactersToolbar({ page, info }: CharactersToolbarProps) {
+  return (
+    <div className={styles.toolbar}>
+      <div className={styles.heading}>
+        <h1 className={styles.title}>Characters</h1>
+        {info && info.count > 0 && (
+          <p className={styles.meta}>
+            {info.count} characters · page {page} of {info.pages}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
 export function CharactersPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
   const { characterId } = useParams();
 
@@ -75,20 +107,20 @@ export function CharactersPage() {
   }
 
   const query = searchParams.toString();
+
+  // Only the query changes, so open details stay open; each page is a history entry.
+  function handlePageChange(nextPage: number) {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set('page', String(nextPage));
+      return next;
+    });
+  }
   const info = state.status === 'success' ? state.data.info : null;
 
   return (
     <article className={styles.page}>
-      <div className={styles.toolbar}>
-        <div className={styles.heading}>
-          <h1 className={styles.title}>Characters</h1>
-          {info && info.count > 0 && (
-            <p className={styles.meta}>
-              {info.count} characters · page {page} of {info.pages}
-            </p>
-          )}
-        </div>
-      </div>
+      <CharactersToolbar page={page} info={info} />
 
       <div className={styles.content}>
         <section className={styles.list} aria-label="Characters">
@@ -98,6 +130,7 @@ export function CharactersPage() {
             search={search}
             selectedId={parsePositiveInt(characterId)}
             getLink={(id) => `${PATH.characters}/${id}?${query}`}
+            onPageChange={handlePageChange}
           />
         </section>
         <Outlet />
