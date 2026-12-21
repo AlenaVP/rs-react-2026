@@ -45,3 +45,20 @@ export const charactersPage1: PagedResponse<Character> = {
 export const NOTHING_HERE_BODY = { error: 'There is nothing here' };
 
 export const CHARACTER_NOT_FOUND_BODY = { error: 'Character not found' };
+
+export const summerSmith = makeCharacter({
+  id: 21,
+  name: 'Summer Smith',
+  gender: 'Female',
+  url: 'https://rickandmortyapi.com/api/character/21',
+});
+
+export const charactersPage2: PagedResponse<Character> = {
+  info: {
+    count: 826,
+    pages: 42,
+    next: 'https://rickandmortyapi.com/api/character?page=3',
+    prev: 'https://rickandmortyapi.com/api/character?page=1',
+  },
+  results: [summerSmith],
+};

@@ -25,9 +25,13 @@ export function useCharacters(page: number, search: string): AsyncState<PagedRes
     async function load() {
       try {
         const data = await getCharacters({ page, search }, controller.signal);
+        // An answer that arrives after the request was aborted belongs to an old page or id.
+        if (controller.signal.aborted) {
+          return;
+        }
         setResult({ page, search, state: { status: 'success', data } });
       } catch (error) {
-        if (isAbortError(error)) {
+        if (controller.signal.aborted || isAbortError(error)) {
           return;
         }
         setResult({ page, search, state: { status: 'error', error: toUserMessage(error) } });
