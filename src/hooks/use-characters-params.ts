@@ -1,12 +1,15 @@
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
+import { PATH } from '../routes/path';
 import { parsePositiveInt } from '../utils/parse-positive-int';
 
 /**
  * Reads the list state (page and search) from the URL and writes it back.
- * Only the query changes, so the open details (the path) stay as they are.
+ * A page change keeps the open details; a new search closes them,
+ * because the open character may not be among the new results.
  */
 export function useCharactersParams() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const rawPage = searchParams.get('page');
   const page = parsePositiveInt(rawPage);
@@ -20,18 +23,13 @@ export function useCharactersParams() {
     });
   }
 
-  // A new search starts from page 1; an empty search removes the parameter.
+  // A new search starts from page 1 on the list without details; an empty search removes the parameter.
   function setSearch(value: string) {
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous);
-      next.set('page', '1');
-      if (value) {
-        next.set('search', value);
-      } else {
-        next.delete('search');
-      }
-      return next;
-    });
+    const next = new URLSearchParams({ page: '1' });
+    if (value) {
+      next.set('search', value);
+    }
+    void navigate({ pathname: PATH.characters, search: `?${next}` });
   }
 
   return { searchParams, rawPage, page, search, setPage, setSearch };
