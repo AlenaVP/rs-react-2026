@@ -1,10 +1,12 @@
-import { Link, Navigate, Outlet, useLocation, useParams, useSearchParams } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, useParams } from 'react-router';
 import type { Character, PagedResponse, PageInfo } from '../../api/rick-and-morty-contract';
 import { CharacterList } from '../../components/character-list/CharacterList';
 import { Loader } from '../../components/loader/Loader';
 import { Message } from '../../components/message/Message';
 import { Pagination } from '../../components/pagination/Pagination';
+import { SearchBar } from '../../components/search-bar/SearchBar';
 import { useCharacters } from '../../hooks/use-characters';
+import { useCharactersParams } from '../../hooks/use-characters-params';
 import { PATH } from '../../routes/path';
 import type { AsyncState } from '../../types/async-state';
 import { parsePositiveInt } from '../../utils/parse-positive-int';
@@ -72,9 +74,11 @@ function CharactersResult({
 type CharactersToolbarProps = {
   page: number;
   info: PageInfo | null;
+  search: string;
+  onSearch: (value: string) => void;
 };
 
-function CharactersToolbar({ page, info }: CharactersToolbarProps) {
+function CharactersToolbar({ page, info, search, onSearch }: CharactersToolbarProps) {
   return (
     <div className={styles.toolbar}>
       <div className={styles.heading}>
@@ -85,18 +89,16 @@ function CharactersToolbar({ page, info }: CharactersToolbarProps) {
           </p>
         )}
       </div>
+      {/* key: when the search in the URL changes (Back, a link), the field starts over from it */}
+      <SearchBar key={search} initialValue={search} onSearch={onSearch} />
     </div>
   );
 }
 
 export function CharactersPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { searchParams, rawPage, page, search, setPage, setSearch } = useCharactersParams();
   const { pathname } = useLocation();
   const { characterId } = useParams();
-
-  const rawPage = searchParams.get('page');
-  const page = parsePositiveInt(rawPage);
-  const search = searchParams.get('search') ?? '';
   const state = useCharacters(page ?? 1, search);
 
   // The URL is the source of truth, so it must be canonical: ?page=abc → 1, ?page=007 → 7.
@@ -108,19 +110,14 @@ export function CharactersPage() {
 
   const query = searchParams.toString();
 
-  // Only the query changes, so open details stay open; each page is a history entry.
-  function handlePageChange(nextPage: number) {
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous);
-      next.set('page', String(nextPage));
-      return next;
-    });
-  }
-  const info = state.status === 'success' ? state.data.info : null;
-
   return (
     <article className={styles.page}>
-      <CharactersToolbar page={page} info={info} />
+      <CharactersToolbar
+        page={page}
+        info={state.status === 'success' ? state.data.info : null}
+        search={search}
+        onSearch={setSearch}
+      />
 
       <div className={styles.content}>
         <section className={styles.list} aria-label="Characters">
@@ -130,7 +127,7 @@ export function CharactersPage() {
             search={search}
             selectedId={parsePositiveInt(characterId)}
             getLink={(id) => `${PATH.characters}/${id}?${query}`}
-            onPageChange={handlePageChange}
+            onPageChange={setPage}
           />
         </section>
         <Outlet />

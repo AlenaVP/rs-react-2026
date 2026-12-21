@@ -65,6 +65,45 @@ describe('CharactersPage pagination', () => {
   });
 });
 
+describe('CharactersPage search', () => {
+  it('searches from page 1 and puts the search into the URL', async () => {
+    const user = userEvent.setup();
+    const fetchSpy = mockFetchAlways(charactersPage1);
+    renderAt('/characters?page=3');
+
+    await screen.findByRole('link', { name: /rick sanchez/iu });
+    await user.type(screen.getByRole('searchbox', { name: 'Search by name' }), 'rick{Enter}');
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/characters?page=1&search=rick');
+    await screen.findByText('826 characters · page 1 of 42');
+    expect(fetchSpy).toHaveBeenLastCalledWith(
+      'https://rickandmortyapi.com/api/character?page=1&name=rick',
+      expect.anything(),
+    );
+  });
+
+  it('removes the search from the URL when it is cleared', async () => {
+    const user = userEvent.setup();
+    mockFetchAlways(charactersPage1);
+    renderAt('/characters?page=2&search=rick');
+
+    await screen.findByRole('link', { name: /rick sanchez/iu });
+    await user.clear(screen.getByRole('searchbox', { name: 'Search by name' }));
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/characters\?page=1$/u);
+    await screen.findByText('826 characters · page 1 of 42');
+  });
+
+  it('shows the search from the URL in the field', async () => {
+    mockFetchAlways(charactersPage1);
+    renderAt('/characters?page=1&search=rick');
+
+    await screen.findByRole('link', { name: /rick sanchez/iu });
+    expect(screen.getByRole('searchbox', { name: 'Search by name' })).toHaveValue('rick');
+  });
+});
+
 describe('CharactersPage page normalization', () => {
   it.each([
     ['/characters', '/characters?page=1'],
