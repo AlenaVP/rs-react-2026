@@ -1,10 +1,93 @@
-import { Outlet } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, useParams, useSearchParams } from 'react-router';
+import type { Character, PagedResponse } from '../../api/rick-and-morty-contract';
+import { CharacterList } from '../../components/character-list/CharacterList';
+import { Loader } from '../../components/loader/Loader';
+import { Message } from '../../components/message/Message';
+import { useCharacters } from '../../hooks/use-characters';
+import { PATH } from '../../routes/path';
+import type { AsyncState } from '../../types/async-state';
+import { parsePositiveInt } from '../../utils/parse-positive-int';
+import styles from './CharactersPage.module.css';
+
+type CharactersResultProps = {
+  state: AsyncState<PagedResponse<Character>>;
+  page: number;
+  search: string;
+  selectedId: number | null;
+  getLink: (id: number) => string;
+};
+
+function CharactersResult({ state, page, search, selectedId, getLink }: CharactersResultProps) {
+  if (state.status === 'loading') {
+    return <Loader label="Loading characters…" />;
+  }
+  if (state.status === 'error') {
+    return <Message tone="error" title="Couldn’t load characters" text={state.error} />;
+  }
+  if (state.data.results.length === 0) {
+    return search ? (
+      <Message
+        title={`No characters match “${search}”`}
+        text="Check the spelling or try a shorter name."
+        action={<Link to={PATH.charactersStart}>Clear search</Link>}
+      />
+    ) : (
+      <Message
+        title={`Page ${page} doesn’t exist`}
+        action={<Link to={PATH.charactersStart}>Go to page 1</Link>}
+      />
+    );
+  }
+  return (
+    <CharacterList characters={state.data.results} selectedId={selectedId} getLink={getLink} />
+  );
+}
 
 export function CharactersPage() {
+  const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
+  const { characterId } = useParams();
+
+  const rawPage = searchParams.get('page');
+  const page = parsePositiveInt(rawPage);
+  const search = searchParams.get('search') ?? '';
+  const state = useCharacters(page ?? 1, search);
+
+  // The URL is the source of truth, so it must be canonical: ?page=abc → 1, ?page=007 → 7.
+  if (page === null || String(page) !== rawPage) {
+    const canonical = new URLSearchParams(searchParams);
+    canonical.set('page', String(page ?? 1));
+    return <Navigate to={{ pathname, search: `?${canonical}` }} replace />;
+  }
+
+  const query = searchParams.toString();
+  const info = state.status === 'success' ? state.data.info : null;
+
   return (
-    <>
-      <h1>Characters</h1>
-      <Outlet />
-    </>
+    <article className={styles.page}>
+      <div className={styles.toolbar}>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>Characters</h1>
+          {info && info.count > 0 && (
+            <p className={styles.meta}>
+              {info.count} characters · page {page} of {info.pages}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className={styles.content}>
+        <section className={styles.list} aria-label="Characters">
+          <CharactersResult
+            state={state}
+            page={page}
+            search={search}
+            selectedId={parsePositiveInt(characterId)}
+            getLink={(id) => `${PATH.characters}/${id}?${query}`}
+          />
+        </section>
+        <Outlet />
+      </div>
+    </article>
   );
 }

@@ -13,3 +13,10 @@ export function mockFetch(...responses: Response[]) {
   }
   return spy;
 }
+
+// Every call to fetch gets a fresh response with this body (a Response body can be read only once).
+export function mockFetchAlways(body: unknown, status = 200) {
+  return vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(() => Promise.resolve(jsonResponse(body, status)));
+}
