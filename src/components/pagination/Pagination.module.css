@@ -1,0 +1,37 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.button {
+  min-height: var(--control-height);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  text-transform: inherit;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-accent-border);
+}
+
+.button:disabled {
+  border-color: var(--color-border);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+
+.label {
+  min-width: 120px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
