@@ -125,9 +125,21 @@ jobs:
           rm -rf -- "site/$MODULE"
           mv -- ../incoming "site/$MODULE"
           printf '%s\n' "$CI_RUN_NUMBER" > "$revision"
-          if [[ "$MODULE" == routing ]]; then
-            cp -- site/routing/index.html site/404.html
-          fi
+          cat > site/404.html <<'HTML'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>Loading…</title>
+          <script>
+            const [, repo, module] = location.pathname.split('/');
+            fetch(`/${repo}/${module}/index.html`)
+              .then((response) => (response.ok ? response.text() : '<h1>404: page not found</h1>'))
+              .then((html) => {
+                document.open();
+                document.write(html);
+                document.close();
+              });
+          </script>
+          HTML
 
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
