@@ -17,6 +17,11 @@
   --color-on-accent: #ffffff;
   --color-success: #1f8a4c;
 
+  /* colors: errors */
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdf0ef;
+  --color-danger-border: #eeb4af;
+
   /* typography */
   --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --font-size-sm: 14px;
@@ -65,6 +70,10 @@
   --color-accent: #e2a6d6;
   --color-accent-hover: #eec3e6;
   --color-on-accent: #2b0f25;
+
+  --color-danger: #ffa59c;
+  --color-danger-soft: #3b2140;
+  --color-danger-border: #a8505a;
 
   --shadow-summary: 0 8px 24px rgb(0 0 0 / 40%);
 }
