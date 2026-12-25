@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import { NotFoundPage } from './NotFoundPage';
 import { MemoryRouter } from 'react-router';
 import { PATH } from '../../routes/path';
+import { NotFoundPage } from './NotFoundPage';
 
 function renderNotFoundPage(path = '/unknown/page') {
   render(

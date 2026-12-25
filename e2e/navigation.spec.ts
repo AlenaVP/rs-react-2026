@@ -16,9 +16,7 @@ test('app shows the Cart page by navigation link click', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Cart', exact: true })).toBeVisible();
 });
 
-test('app returns to the Products page by return link click when the user is turned on the unknown address', async ({
-  page,
-}) => {
+test('unknown address: "Back to products" returns to the catalog', async ({ page }) => {
   await page.goto('/unknown/page');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Page not found', exact: true }),

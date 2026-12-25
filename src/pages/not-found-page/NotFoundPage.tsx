@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router';
-import styles from './NotFoundPage.module.css';
 import { Message } from '../../components/message/Message';
 import { PATH } from '../../routes/path';
+import styles from './NotFoundPage.module.css';
 
 export function NotFoundPage() {
   const { pathname } = useLocation();

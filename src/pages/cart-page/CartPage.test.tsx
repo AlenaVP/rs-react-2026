@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { CartPage } from './CartPage';
 import { PATH } from '../../routes/path';
+import { CartPage } from './CartPage';
 
-function renderCartPage(path = '/cart') {
+function renderCartPage() {
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter>
       <CartPage />
     </MemoryRouter>,
   );
