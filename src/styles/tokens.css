@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light;
+
+  /* colors: surfaces and lines */
+  --color-bg: #fffdfe;
+  --color-surface: #ffffff;
+  --color-border: #e6dde4;
+  --color-image-bg: #f3eef4;
+
+  /* colors: text */
+  --color-text: #2b2230;
+  --color-text-muted: #6a5f69;
+
+  /* colors: accent and status */
+  --color-accent: #802c6e;
+  --color-accent-hover: #661f57;
+  --color-on-accent: #ffffff;
+  --color-success: #1f8a4c;
+
+  /* colors: errors */
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdf0ef;
+  --color-danger-border: #eeb4af;
+
+  /* typography */
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 20px;
+  --font-size-wordmark: 22px;
+  --font-size-h1: 36px;
+  --font-weight-semibold: 600;
+  --line-height-base: 1.5;
+  --line-height-heading: 1.2;
+
+  /* shape */
+  --radius-image: 8px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  /* spacing */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* layout: --content-width includes the side padding */
+  --control-height: 44px;
+  --header-height: 72px;
+  --content-width: 1184px;
+  --content-padding: 32px;
+  --card-min-width: 240px;
+
+  /* effects */
+  --shadow-summary: 0 8px 24px rgb(43 15 37 / 16%);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #141b38;
+  --color-surface: #1f284e;
+  --color-border: #3b4776;
+
+  --color-text: #f1f1fa;
+  --color-text-muted: #b4bbdc;
+
+  --color-accent: #e2a6d6;
+  --color-accent-hover: #eec3e6;
+  --color-on-accent: #2b0f25;
+
+  --color-danger: #ffa59c;
+  --color-danger-soft: #3b2140;
+  --color-danger-border: #a8505a;
+
+  --shadow-summary: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+@media (max-width: 600px) {
+  :root {
+    --content-padding: 16px;
+  }
+}
