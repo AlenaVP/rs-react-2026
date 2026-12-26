@@ -63,6 +63,7 @@
   --color-bg: #141b38;
   --color-surface: #1f284e;
   --color-border: #3b4776;
+  --color-image-bg: #f3eef4;
 
   --color-text: #f1f1fa;
   --color-text-muted: #b4bbdc;
@@ -70,6 +71,7 @@
   --color-accent: #e2a6d6;
   --color-accent-hover: #eec3e6;
   --color-on-accent: #2b0f25;
+  --color-success: #1f8a4c;
 
   --color-danger: #ffa59c;
   --color-danger-soft: #3b2140;
