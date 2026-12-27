@@ -2,6 +2,12 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../test/render-app';
 import { PATH } from './path';
+import { mockFetchAlways } from '../test/mock-fetch';
+import { products } from '../test/fixtures';
+
+beforeEach(() => {
+  mockFetchAlways(products);
+});
 
 describe('routes', () => {
   it.each([

@@ -37,4 +37,29 @@ describe('RootLayout', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Loading…');
     expect(screen.queryByRole('link', { name: 'Open slow page' })).not.toBeInTheDocument();
   });
+
+  it('keeps the page while the same address is loading again', async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+    const router = createMemoryRouter([
+      {
+        Component: RootLayout,
+        children: [
+          {
+            index: true,
+            // the second load never ends
+            loader: () => (++calls === 1 ? null : new Promise(() => {})),
+            element: <Link to="/">Reload</Link>,
+            hydrateFallbackElement: <p>First load</p>,
+          },
+        ],
+      },
+    ]);
+    render(<RouterProvider router={router} />);
+
+    await user.click(await screen.findByRole('link', { name: 'Reload' }));
+
+    expect(screen.getByRole('link', { name: 'Reload' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
 });
