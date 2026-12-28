@@ -11,5 +11,6 @@ test('adds a product to the cart', async ({ page }) => {
 
   await card.getByRole('button', { name: 'Add to cart' }).click();
 
+  await expect(card.getByText('In cart')).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Cart summary' })).toContainText('1 item');
 });

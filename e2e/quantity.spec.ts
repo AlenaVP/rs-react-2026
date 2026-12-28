@@ -16,4 +16,7 @@ test('changes the quantity', async ({ page }) => {
 
   await expect(page.getByRole('complementary', { name: 'Cart summary' })).toContainText('2 items');
   await expect(page.getByRole('complementary', { name: 'Cart summary' })).toContainText('$219.90');
+
+  await page.reload();
+  await expect(page.getByRole('complementary', { name: 'Cart summary' })).toContainText('2 items');
 });
