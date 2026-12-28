@@ -1,13 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ThemeProvider } from '../../context/ThemeProvider';
 import { PATH } from '../../routes/path';
 import { Header } from './Header';
 
 function renderHeader(path: string = PATH.products) {
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <Header />
-    </MemoryRouter>,
+    <ThemeProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <Header />
+      </MemoryRouter>
+    </ThemeProvider>,
   );
 }
 

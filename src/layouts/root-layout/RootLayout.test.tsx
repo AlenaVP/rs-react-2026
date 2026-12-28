@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, Link, RouterProvider } from 'react-router';
+import { ThemeProvider } from '../../context/ThemeProvider';
 import { RootLayout } from './RootLayout';
 
 function renderRootLayout() {
@@ -13,7 +14,11 @@ function renderRootLayout() {
       ],
     },
   ]);
-  render(<RouterProvider router={router} />);
+  render(
+    <ThemeProvider>
+      <RouterProvider router={router} />
+    </ThemeProvider>,
+  );
 }
 
 describe('RootLayout', () => {
@@ -47,7 +52,6 @@ describe('RootLayout', () => {
         children: [
           {
             index: true,
-            // the second load never ends
             loader: () => (++calls === 1 ? null : new Promise(() => {})),
             element: <Link to="/">Reload</Link>,
             hydrateFallbackElement: <p>First load</p>,
@@ -55,7 +59,11 @@ describe('RootLayout', () => {
         ],
       },
     ]);
-    render(<RouterProvider router={router} />);
+    render(
+      <ThemeProvider>
+        <RouterProvider router={router} />
+      </ThemeProvider>,
+    );
 
     await user.click(await screen.findByRole('link', { name: 'Reload' }));
 
