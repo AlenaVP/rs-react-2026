@@ -16,6 +16,7 @@ export function isCartItem(value: unknown): value is CartItem {
     typeof value.image === 'string' &&
     'quantity' in value &&
     typeof value.quantity === 'number' &&
+    Number.isInteger(value.quantity) &&
     value.quantity >= 1
   );
 }

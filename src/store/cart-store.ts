@@ -53,5 +53,9 @@ function restoreItems(persisted: unknown): CartItem[] {
   if (typeof persisted !== 'object' || persisted === null || !('items' in persisted)) {
     return [];
   }
-  return Array.isArray(persisted.items) ? persisted.items.filter(isCartItem) : [];
+  return Array.isArray(persisted.items)
+    ? persisted.items
+        .filter(isCartItem)
+        .filter((item, index, items) => items.findIndex(({ id }) => id === item.id) === index)
+    : [];
 }
