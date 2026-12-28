@@ -8,4 +8,8 @@ export async function mockProductsApi(page: Page): Promise<void> {
   await page.route(API_URL, async (route) => {
     await route.fulfill({ json: products });
   });
+
+  await page.route('https://fakestoreapi.com/img/**', async (route) => {
+    await route.fulfill({ path: 'public/favicon.svg' });
+  });
 }
