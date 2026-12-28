@@ -2,6 +2,7 @@ import { Outlet, useLocation, useNavigation } from 'react-router';
 import { Header } from '../../components/header/Header';
 import { Loader } from '../../components/loader/Loader';
 import styles from './RootLayout.module.css';
+import { CartSummary } from '../../components/cart-summary/CartSummary';
 
 export function RootLayout() {
   const { pathname } = useLocation();
@@ -14,6 +15,7 @@ export function RootLayout() {
       <main className={styles.main}>
         {isLeavingPage ? <Loader label="Loading…" /> : <Outlet />}
       </main>
+      <CartSummary />
     </div>
   );
 }
