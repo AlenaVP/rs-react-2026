@@ -83,3 +83,94 @@
 - **Decision & justification:** Made: state library (Zustand), store shape, Context vs store, cart persistence (`persist`), router (React Router), product source (FakeStore API). Unit-test strategy and E2E scope: Unresolved (not student's call) — not reached this session, even though the student already has layout/routing unit tests and `e2e/navigation.spec.ts`.
 - **Concepts explained:** —
 - **TODO:** Next session: install `zustand`, write the cart store, add the products loader with its review fixes, then decide the unit-test strategy and E2E scope.
+
+## 2026-12-26 — Code review: API layer (staged)
+
+- **Did:** Reviewed the staged API layer: `getJson` with an abort signal, `ApiError` + `toUserMessage`, `getProducts` for FakeStore, the `Product` type, test fixtures, `fetch` mock helpers, and `vi.restoreAllMocks()` after each test. No bugs found. Unit tests pass (29/29); lint, format and type check are clean.
+- **Options considered:** —
+- **Decision & justification:** —
+- **Skills used:** /code-review
+- **TODO:** Products loader with its planned review fixes (`ErrorBoundary`, layout during loading).
+
+## 2026-12-26 — Code review: `formatPrice`; `zustand` installed
+
+- **Did:** Reviewed the staged `formatPrice` (a shared `Intl.NumberFormat` for USD) and its table test, and the unstaged `zustand@5.1.1` install. No bugs found. Unit tests pass (34/34); lint, format and type check are clean. Student explained why mocks are restored after each test: "the next test would get the fetch mock from the previous test".
+- **Options considered:** —
+- **Decision & justification:** —
+- **Concepts explained:** Without `restoreAllMocks`, `vi.spyOn` on an already-spied `fetch` returns the same spy, so call history and unused `mockResolvedValueOnce` responses carry over into the next test.
+- **Skills used:** /code-review
+- **TODO:** Cart store (shape already decided: `cartItems` + `addItem`, `removeItem`, `changeQuantity`, with `persist`).
+
+## 2026-12-27 — Cart store with `persist` (code review)
+
+- **Did:** Student wrote the cart store: `items` with `addItem` (adding a product already in the cart raises its quantity by 1), `removeItem`, `changeQuantity` (never below 1), and the selectors `selectCount` and `selectTotal` (summed in cents). `persist` saves only `items` under `mini-shop:cart-storage`. A custom `merge` keeps only valid items (`isCartItem`), so broken saved data gives an empty cart. Tests cover the actions, the selectors, saving, restoring and broken saved data. The store is reset between tests with `getInitialState()`. Reviewed staged, unstaged and untracked files: no bugs found. Unit tests pass (45/45); lint, format and type check are clean.
+- **Options considered:** Unit-test strategy: testing the store directly (actions and selectors through `getState()`) vs through components. Reading: `docs/README.md` → Vitest / RTL links.
+- **Decision & justification:** Store tested directly, the view through components — "testing the store, we test only what is in it — the logic. UI components are responsible for the view, so we test it by testing the UI components."
+- **Concepts explained:** —
+- **Skills used:** /code-review
+- **TODO:** —
+
+**2026-12-27 — Note:** the cart state field is named `items` in the code. Decision 2 (final) calls it `cartItems`. The shape is the same; only the name changed.
+
+## 2026-12-27 — Products loader, product card, loading and error states (code review)
+
+- **Did:** Student added `productsLoader` (passes `request.signal` to `getProducts`), the product grid on `ProductsPage`, and `ProductCard` (title, price, "Add to cart", an "In cart" badge read through a boolean selector). The products route got `ErrorBoundary: ProductsError` with "Try again" (`useRevalidator`) and a `hydrateFallbackElement` loader. `RootLayout` now shows its loader only when navigating to another address and keeps the page when the same address reloads. This closes the earlier review findings on the missing `ErrorBoundary` and on the layout unmounting the page while loading. Reviewed staged, unstaged and untracked files: no bugs found. One accessibility finding: the button's `aria-label` "Add Backpack to cart" does not contain its visible text "Add to cart" (WCAG 2.5.3, Label in Name). Unit tests pass (50/50); lint, format and type check are clean.
+- **Options considered:** —
+- **Decision & justification:** —
+- **Concepts explained:** —
+- **Skills used:** /code-review
+- **TODO:** Make the button's accessible name contain "Add to cart".
+
+## 2026-12-28 — E2E: products API stub (code review)
+
+- **Did:** Student added `e2e/mock-api.ts`: `mockProductsApi` answers the FakeStore products request with `page.route` and the unit-test fixtures. It runs in `beforeEach` in `navigation.spec.ts`, and the root-URL test now also checks that a product card appears. Reviewed: no bugs found. E2E pass (3/3) against the production build; lint and format are clean.
+- **Options considered:** E2E network: stub with `page.route` vs the real API. Criteria: CI reliability, what the spec proves. E2E scope: which journeys to cover, keeping `localStorage` clean per test, page-object helper vs inline selectors. Reading: `docs/README.md` → Playwright links.
+- **Decision & justification:** Stub with `page.route` — "I test how the navigation works, not how the real FakeStore works". Journeys: add a product ("In cart" on the card, "1 item" and the total in the summary); change the quantity (2 after "+", the total grows); the cart survives Products → Cart → Products; the cart survives `page.reload()`; the theme toggle changes `data-theme` and survives navigation.
+- **Concepts explained:** —
+- **Skills used:** /code-review
+- **TODO:** Spec structure (page-object helper vs inline selectors) is still open.
+
+## 2026-12-28 — Cart summary (code review)
+
+- **Did:** Student added `CartSummary`: item count ("1 item" / "N items", announced through `aria-live`), the total, and a "View cart" link that is hidden on the cart page. It reads `selectCount` and `selectTotal` separately and sits in `RootLayout` after `main`, so it stays across navigation. It sticks to the bottom of the screen, and its empty part lets clicks through. The product card button's `aria-label` was removed, so its accessible name is now its visible text "Add to cart"; this closes the WCAG 2.5.3 finding. Reviewed staged and unstaged files: no bugs found. Unit tests pass (52/52), E2E pass (3/3); lint, format and type check are clean.
+- **Options considered:** —
+- **Decision & justification:** —
+- **Concepts explained:** —
+- **Skills used:** /code-review
+- **TODO:** —
+
+  ## 2026-12-28 — E2E spec structure; cart page rows (code review)
+  - **Did:** Student added `CartItemRow` (title, price "each", "−" / "+" with the quantity in an `<output>`, the row total, "Remove"; "−" is disabled at quantity 1) and the cart page list, which shows the empty-cart message when there are no items. Tests cover the disabled "−", the row prices, and on the page: "+" raises the quantity and the total, "Remove" empties the cart. Reviewed staged, unstaged and untracked files: no bugs found. Unit tests pass (55/55), E2E pass (3/3); lint, format and type check are clean.
+  - **Options considered:** E2E spec structure: page-object helper vs inline locators. Criteria: how many tests reuse the same elements, readability without opening another file, how many places change when the markup changes. Reading: `docs/README.md` → Playwright.
+  - **Decision & justification:** Inline locators plus a helper function — "a page object pays off when there are dozens of tests; in this task, locators and a helper function are enough".
+
+- **Concepts explained:** —
+- **Skills used:** /code-review
+- **TODO:** —
+
+## 2026-12-28 — Theme in Context (code review)
+
+- **Did:** Student added the theme: `theme-context.ts` (the `Theme` type, the context, and `useTheme`, which throws outside the provider) and `ThemeProvider` (reads the saved theme from `localStorage`, and in `useEffect` sets `data-theme` on `<html>` and saves it). The header got a theme button whose label names the next theme. `App` and the test render helpers are wrapped in `ThemeProvider`. Nothing was staged, so the working tree was reviewed. Findings: `Header.test.tsx` has a stray `,` inside the JSX, which renders a comma into the DOM; `ThemeProvider.test.tsx` fails `oxfmt --check`; because `data-theme` is set in `useEffect`, a reload with the dark theme can show one light frame first. Unit tests pass (56/56), E2E pass (3/3); lint and type check are clean.
+- **Options considered:** —
+- **Decision & justification:** —
+- **Concepts explained:** Passive effects (`useEffect`) can run after the browser paints; `useLayoutEffect` runs before paint.
+- **Skills used:** /code-review
+- **TODO:** Remove the stray comma, run `pnpm format`, decide whether to handle the theme flash on reload.
+
+## 2026-12-28 — Theme: review fixes
+
+- **Did:** Student removed the stray comma in `Header.test.tsx` and formatted `ThemeProvider.test.tsx`. The whole theme change is staged; re-reviewed it: no bugs found. Unit tests pass (56/56), E2E pass (3/3); lint, format and type check are clean.
+- **Options considered:** —
+- **Decision & justification:** Theme flash on reload: kept `useEffect` — "`TASK.md` allows changing the theme in the DOM in a `useEffect`, and other direct DOM work costs 50 points. I know the dark theme flashes on reload."
+- **Concepts explained:** —
+- **Skills used:** /code-review
+- **TODO:** —
+
+## 2026-12-28 — E2E: cart, quantity, theme (code review)
+
+- **Did:** Student added three specs, each stubbing the products API in `beforeEach`: `cart.spec.ts` (add a product from its card → the summary shows "1 item"), `quantity.spec.ts` (add → "View cart" → "+" → back to Products → the summary shows "2 items" and $219.90, which also covers the cart surviving navigation), `theme.spec.ts` (the toggle sets `data-theme="dark"`, and it stays after moving to the cart page). Buttons on a card are found inside its `listitem`. Reviewed: no bugs found. E2E pass (6/6) against the production build; lint is clean. The three new specs fail `oxfmt --check`. From the student's journey list, the "In cart" badge and the reload journey are not covered yet.
+- **Options considered:** —
+- **Decision & justification:** —
+- **Concepts explained:** —
+- **Skills used:** /code-review
+- **TODO:** Run `pnpm format`. Add the "In cart" check and the reload journey.
