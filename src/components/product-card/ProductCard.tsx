@@ -23,12 +23,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
       <h2 className={styles.title}>{title}</h2>
       <p className={styles.price}>{formatPrice(price)}</p>
-      <button
-        className={styles.button}
-        type="button"
-        aria-label="Add to cart"
-        onClick={() => addItem(product)}
-      >
+      <button className={styles.button} type="button" onClick={() => addItem(product)}>
         Add to cart
       </button>
     </article>
