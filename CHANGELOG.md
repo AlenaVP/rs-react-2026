@@ -174,3 +174,47 @@
 - **Concepts explained:** —
 - **Skills used:** /code-review
 - **TODO:** Run `pnpm format`. Add the "In cart" check and the reload journey.
+
+## 2026-12-28 — E2E review (/e2e-review)
+
+- **Did:** Reviewed the committed E2E suite with the `/e2e-review` checklist. Since the last review the student added the "In cart" check and a `page.reload()` step, and formatted the specs. All Feature 9 journeys are covered (add to cart, change quantity, cart across navigation and reload, theme toggle). Locators are role-based, assertions are web-first, there are no fixed timeouts, every spec stubs the products API, and each test gets a fresh browser context. E2E pass (6/6) against the production build; lint and format are clean. Findings, both minor: product images in the fixtures point to `fakestoreapi.com/img/…`, which `page.route` does not stub, so E2E still makes real network requests; `theme.spec.ts` checks the `data-theme` attribute, which the user does not see, rather than something visible.
+- **Options considered:** —
+- **Decision & justification:** —
+- **Concepts explained:** —
+- **Skills used:** /e2e-review
+- **TODO:** Student decides which finding to fix first.
+
+## 2026-12-28 — E2E review fixes
+
+- **Did:** Student stubbed the product image requests (`https://fakestoreapi.com/img/**`) with a local file in `mockProductsApi`, so E2E makes no real network requests. Reviewed: no bugs found. E2E pass (6/6); lint, format and type check are clean.
+- **Options considered:** Theme spec: check the `data-theme` attribute vs something the user sees.
+- **Decision & justification:** Kept the `data-theme` check — "after the click the user sees the colours change, and checking the SVG icon of the toggle button would be very strange".
+- **Concepts explained:** —
+- **Skills used:** /e2e-review
+- **TODO:** —
+
+## 2026-12-28 — State review (/state-review)
+
+- **Did:** Reviewed the cart store, the theme Context and their consumers with the `/state-review` checklist. No findings. Products stay in route data, the cart in the store, the theme in Context. Count and total are derived by selectors. Updates are immutable, and quantity cannot drop below 1. Every component selects only what it renders (an action, a boolean, a number, or the `items` array), and no selector builds a new object. `persist` rehydrates synchronously from `localStorage`, so the cart does not flash empty, and broken saved data gives an empty cart. The store is tested without rendering and reset between tests. The theme attribute is set in `useEffect`.
+- **Options considered:** —
+- **Decision & justification:** —
+- **Concepts explained:** The Context value object is recreated only when `ThemeProvider` re-renders, which happens only when the theme changes, so memoizing it would not save any renders.
+- **Skills used:** /state-review
+- **TODO:** —
+
+## 2026-12-28 — Code review of the branch (/code-review)
+
+- **Did:** The student ran `/code-review` on the branch. It found five issues. Two of them, the `localStorage` crash and the rehydration gaps, were also on the `/state-review` checklist, which missed them. Results: the theme no longer crashes the app when the browser blocks `localStorage` (reading falls back to `'light'`, a failed write is ignored and the theme just isn't saved), and the restored cart keeps only whole quantities and one row per product id. Unit tests pass (56/56); lint, format and type check are clean.
+- **Options considered:** —
+- **Decision & justification:** Theme flash on reload: kept, as logged before (`useEffect` is required by `TASK.md`). Two minor findings left as is — "they are not significant": `toUserMessage` calls a bad response body a connection problem, and the "View cart" link shows on `/cart/` with a trailing slash.
+- **Concepts explained:** An error thrown inside a `catch` block is not caught by that block; when storage is blocked, every access to `localStorage` throws.
+- **Skills used:** /code-review
+- **TODO:** —
+
+## 2026-12-28 — End of the task: decision status
+
+- **Did:** Reconciled the decision points against the log. All required features are in place: product list from the FakeStore API with loading and error states, a cart with add / remove / change quantity and a floating summary, the cart kept across navigation and reload, a light/dark theme, and the written rationale for theme in Context and the cart in the store. Unit tests pass (56/56) with 95.96% statement coverage; E2E pass (6/6) against the production build; lint, format and type check are clean. Earlier open items: the dark theme now uses `--color-success` only as a badge background behind a white icon, so the low-contrast success text is gone; `--color-image-bg` stays light on purpose, behind the product photos. Deep links on GitHub Pages work through a `404.html` fallback that the student added to `.github/workflows/pages.yml` on `main` (it loads the module's `index.html` for any of its addresses); the student checked the deployed app in the browser.
+- **Options considered:** —
+- **Decision & justification:** All decision points were made by the student with a justification: state library (Zustand), store shape, Context vs store, cart persistence (`persist`), router (React Router), product source (FakeStore API), unit-test strategy (store tested directly, the view through components), E2E network (stub with `page.route`), E2E journeys, E2E spec structure (inline locators plus a helper).
+- **Concepts explained:** —
+- **TODO:** —
