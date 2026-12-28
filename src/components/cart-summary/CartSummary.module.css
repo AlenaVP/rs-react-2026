@@ -1,0 +1,55 @@
+/* Full-width strip that sticks to the bottom; clicks go through its empty part */
+.sticky {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: 0 var(--content-padding) var(--space-24);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.summary {
+  min-height: 66px;
+  padding: 10px 10px 10px var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-summary);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.count {
+  color: var(--color-text-muted);
+}
+
+.total {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The cart page has no link, so the total needs its own space on the right */
+.total:last-child {
+  padding-right: 14px;
+}
+
+.link {
+  min-height: var(--control-height);
+  padding: 0 var(--space-24);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.link:hover {
+  background-color: var(--color-accent-hover);
+}
