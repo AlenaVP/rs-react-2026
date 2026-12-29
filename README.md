@@ -1,4 +1,24 @@
-# RS React — Task 3 starter (State Management + Context)
+# RS React — Task 3: Mini-shop (State Management + Context)
+
+A small shop: a product list, a cart with quantities and totals, and a light/dark theme switch.
+
+- 🚀 **Live app:** <https://alenavp.github.io/rs-react-2026/state-management/>
+- 📝 **Decision log:** [`CHANGELOG.md`](./CHANGELOG.md)
+
+## Why the theme is in Context and the cart is in the store
+
+The theme changes rarely, and only the Header with the toggle reads it through Context: the other
+components get their colours from CSS variables. So Context is enough for it.
+
+Cart actions happen often, and several components read the cart, each needing its own part. With Context,
+every consumer would re-render on each change. With a store, a component subscribes through a selector and
+re-renders only when its selected value changes.
+
+(Decision 3 in [`CHANGELOG.md`](./CHANGELOG.md).)
+
+---
+
+## About the starter
 
 A pre-configured starter for **Task 3** of the RS School React course (AI era). You build a small
 **Mini-shop** — a product list, a cart with quantities and totals, and a light/dark theme switch — with a

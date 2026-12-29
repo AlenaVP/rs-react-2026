@@ -1,0 +1,102 @@
+.row {
+  padding: var(--space-12) 20px var(--space-12) var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) 20px;
+}
+
+.image {
+  width: 72px;
+  height: 72px;
+  padding: var(--space-8);
+  border-radius: var(--radius-image);
+  background-color: var(--color-image-bg);
+  object-fit: contain;
+}
+
+/* Takes the free space; on a phone the other parts wrap to the next line */
+.info {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.price {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.quantity {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+}
+
+.quantity button {
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-accent);
+  font-size: var(--font-size-lg);
+}
+
+.quantity button:disabled {
+  color: var(--color-text-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quantity output {
+  min-width: 24px;
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.total {
+  min-width: 88px;
+  font-size: 18px;
+  font-weight: var(--font-weight-semibold);
+  text-align: right;
+}
+
+.remove {
+  min-height: var(--control-height);
+  padding: 0 var(--space-8);
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.remove:hover {
+  color: var(--color-accent-hover);
+}
+
+/* Phone: quantity, total and "Remove" fit on one line */
+@media (max-width: 600px) {
+  .row {
+    padding-right: var(--space-12);
+    gap: var(--space-12);
+  }
+
+  .total {
+    flex: 1;
+  }
+
+  .remove {
+    padding: 0 var(--space-4);
+  }
+}
